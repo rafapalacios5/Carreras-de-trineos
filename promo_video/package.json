@@ -1,0 +1,17 @@
+{
+  "name": "carreras-de-trineos-promo-video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Automatización con Microsoft Playwright y edición FFmpeg para el tráiler promocional 1080p de Carreras de Trineos.",
+  "scripts": {
+    "record": "node record_scenes.mjs",
+    "audio": "python3 generate_audio.py",
+    "edit": "node assemble_trailer.mjs",
+    "build-trailer": "node record_scenes.mjs && python3 generate_audio.py && node assemble_trailer.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "playwright": "^1.52.0"
+  }
+}

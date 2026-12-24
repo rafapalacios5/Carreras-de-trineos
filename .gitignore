@@ -16,3 +16,8 @@ assets_blender/*.blend2
 
 # macOS
 .DS_Store
+
+# Promo video build dependencies & raw temporary clips
+promo_video/node_modules/
+promo_video/raw_recordings/
+promo_video/work/

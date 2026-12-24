@@ -170,6 +170,19 @@ flutter run
 
 *(En Android Emulator usa `http://10.0.2.2:8080`; en iOS/macOS `http://localhost:8080`; en celular físico `http://<TU_IP_LAN>:8080`).*
 
+### 5. Volver a generar el Tráiler Promocional 1080p con Playwright (`promo_video/`)
+
+Con el servidor local activo en el puerto `8090` (`python3 -m http.server 8090`):
+
+```bash
+cd promo_video
+npm install
+npx playwright install chromium
+npm run build-trailer
+```
+
+Esto graba las 6 escenas reales del juego en **1920×1080 (16:9)** con Microsoft Playwright, sintetiza la música navideña libre de derechos + efectos de sonido sincronizados y exporta el video final en `videos/carreras_de_trineos_trailer_1080p.mp4`.
+
 ---
 
 ## 🔌 Endpoints de la API REST

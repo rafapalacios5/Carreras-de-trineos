@@ -181,27 +181,3 @@ flutter run
 | `POST /sync/batch` | Sincroniza lote offline `{ "laps": [...] }` | `200 OK` con `accepted`, `duplicates`, `rejected` y `results` |
 | `GET /leaderboard?track_id=...&updated_after=...` | Clasificación por mejor vuelta y puntos F1 (soporta delta incremental) | `200 OK` con `server_time` y `entries` |
 
----
-
-## 🎬 Guion de Demo en Clase (Paso a Paso)
-
-1. **Pruebas unitarias sin BD**: ejecuta `cargo test --workspace` y muestra los 6 tests de `business/` pasando en `0.00s` con `InMemoryRaceRepository`.
-2. **Levantar backend**: ejecuta `docker compose up --build -d` y verifica `curl http://localhost:8080/health`.
-3. **2 vueltas en Modo Avión (Offline-First)**: activa **Modo Avión**, registra 2 vueltas válidas (`>= 40 000 ms`) y comprueba en el **Leaderboard** que aparecen al instante desde SQLite local con estado `pending` y puntos F1 (`25` y `18`).
-4. **Reconectar y Sincronizar**: desactiva Modo Avión y pulsa **Sincronizar** → las vueltas se suben vía `POST /sync/batch`, pasan a `synced` y se descargan novedades desde `GET /leaderboard?updated_after=...`.
-5. **Comprobar Idempotencia por UUID**:
-   ```bash
-   LAP_UUID="11111111-1111-4111-8111-111111111111"
-   # 1ra vez -> HTTP 201 (idempotent_replay: false)
-   curl -i -X POST http://localhost:8080/laps -H "Content-Type: application/json" \
-     -d "{\"id\":\"$LAP_UUID\",\"driver_id\":\"lucas_green\",\"driver_name\":\"Lucas Drift\",\"track_id\":\"glaciar_alpino\",\"lap_ms\":46250}"
-   # 2da vez mismo UUID -> HTTP 200 (idempotent_replay: true, sin duplicar)
-   curl -i -X POST http://localhost:8080/laps -H "Content-Type: application/json" \
-     -d "{\"id\":\"$LAP_UUID\",\"driver_id\":\"lucas_green\",\"driver_name\":\"Lucas Drift\",\"track_id\":\"glaciar_alpino\",\"lap_ms\":46250}"
-   ```
-6. **Comprobar Validación Anti-Trampas (`lap_ms < 40000 ms`)**:
-   ```bash
-   # Debe devolver HTTP 422 INVALID_LAP_TIME
-   curl -i -X POST http://localhost:8080/laps -H "Content-Type: application/json" \
-     -d '{"id":"22222222-2222-4222-8222-222222222222","driver_id":"bruno_yellow","driver_name":"Bruno Nitro","track_id":"glaciar_alpino","lap_ms":15000}'
-   ```

@@ -45,12 +45,20 @@ class SyncService {
   final LocalDatabase _db;
   String baseUrl;
 
+  static const String _configuredApiUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://api.carreras-de-trineos.app',
+  );
+
   static String _defaultBaseUrl() {
-    if (!kIsWeb && Platform.isAndroid) {
-      // En emulador Android, 10.0.2.2 apunta al localhost del equipo anfitrión.
-      return 'http://10.0.2.2:8080';
+    if (kDebugMode) {
+      if (!kIsWeb && Platform.isAndroid) {
+        // En emulador Android (solo modo debug), 10.0.2.2 apunta al host local.
+        return 'http://10.0.2.2:8080';
+      }
+      return 'http://localhost:8080';
     }
-    return 'http://localhost:8080';
+    return _configuredApiUrl;
   }
 
   /// Ejecuta la sincronización bidireccional (push pendientes + pull leaderboard).

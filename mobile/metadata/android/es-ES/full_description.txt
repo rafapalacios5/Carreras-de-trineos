@@ -1,0 +1,8 @@
+Carreras de Trineos 3D es un juego de carreras arcade en pistas nevadas con telemetría de vueltas en milisegundos y funcionamiento offline-first.
+
+Qué incluye:
+- 6 competidores con trineos 3D y vista previa interactiva en el menú de inicio.
+- 5 circuitos navideños con formas distintas, rampas de salto, baches y obstáculos esquivables.
+- Bloques de poder en pista con 5 habilidades: turbo, bola teledirigida, trampa helada, estrella invencible y rayo congelante.
+- Carrera completa de 3 vueltas con podio final y tabla de clasificación offline-first sincronizable por lotes.
+- Sin anuncios, sin registro obligatorio y sin recolección de datos personales.

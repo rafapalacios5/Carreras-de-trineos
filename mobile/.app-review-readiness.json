@@ -1,0 +1,21 @@
+{
+  "build": "1.0.0 (1)",
+  "checked_on": "2026-12-23",
+  "enforce": false,
+  "checks": {
+    "demo_account": "n/a",
+    "live_backend": "todo",
+    "review_notes": "pass",
+    "screenshots_match_build": "todo",
+    "account_deletion_device_test": "n/a",
+    "privacy_labels_match_runtime": "pass",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "demo_account": "No user login or account creation exists; all 6 racers and 5 tracks are immediately playable on launch.",
+    "account_deletion_device_test": "No user accounts are created; users can clear all local SQLite lap data in-app via the Privacy screen.",
+    "iap_reachable_by_reviewer": "App is 100% free with zero in-app purchases or subscriptions.",
+    "live_backend": "Deploy the Rust backend behind a public HTTPS endpoint before final App Store / Google Play submission.",
+    "screenshots_match_build": "Capture final device screenshots on real iOS/Android hardware right before store upload."
+  }
+}

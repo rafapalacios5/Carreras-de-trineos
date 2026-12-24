@@ -1,0 +1,1 @@
+Versión inicial con 6 competidores 3D, 5 circuitos navideños, carrera de 3 vueltas, bloques de poder y sincronización offline-first.

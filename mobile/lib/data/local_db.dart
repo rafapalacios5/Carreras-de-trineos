@@ -179,6 +179,14 @@ class LocalDatabase {
     );
   }
 
+  /// Permite al usuario borrar en cualquier momento todos sus tiempos locales en SQLite.
+  Future<void> clearAllLocalData() async {
+    final db = await database;
+    await db.delete('laps');
+    await db.delete('remote_leaderboard');
+    await db.delete('sync_meta');
+  }
+
   /// Lee SIEMPRE primero desde SQLite local para construir el Leaderboard offline-first.
   /// Combina:
   /// - Cache sincronizada del servidor (`remote_leaderboard`)

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'data/sync_service.dart';
 import 'models/track.dart';
 import 'screens/leaderboard_screen.dart';
+import 'screens/privacy_policy_screen.dart';
 import 'screens/race_simulation_screen.dart';
 
 void main() {
@@ -48,6 +49,21 @@ class _HomeShellState extends State<_HomeShell> {
         title: const Text('🛷 Carreras de Trineos'),
         centerTitle: false,
         backgroundColor: const Color(0xFF0B1120),
+        actions: [
+          IconButton(
+            tooltip: 'Política de Privacidad y Datos',
+            icon: const Icon(Icons.privacy_tip_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PrivacyPolicyScreen(
+                    onDataCleared: () => setState(() => _refreshSignal++),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: IndexedStack(
         index: _tabIndex,

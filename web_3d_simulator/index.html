@@ -14,6 +14,47 @@
       height: 100vh;
       display: grid;
       grid-template-columns: 1fr 340px;
+      transition: grid-template-columns 0.22s ease;
+    }
+    body.sidebar-collapsed {
+      grid-template-columns: 1fr 0px;
+    }
+    body.sidebar-collapsed aside {
+      padding: 0;
+      border-left: none;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #btn-toggle-sidebar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 26;
+      width: auto;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(56, 189, 248, 0.7);
+      background: rgba(15, 23, 42, 0.86);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+    #btn-toggle-sidebar:hover { background: rgba(30, 58, 138, 0.9); }
+    .aside-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    #btn-hide-sidebar-inside {
+      width: auto;
+      padding: 5px 10px;
+      font-size: 11px;
+      background: #1e293b;
+      border-color: #475569;
     }
     #viewport-wrap {
       position: relative;
@@ -309,7 +350,7 @@
       position: absolute;
       top: 14px;
       left: 14px;
-      right: 14px;
+      right: 132px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -623,6 +664,8 @@
 
     <button id="btn-use-power">⚡ USAR PODER (Espacio)</button>
 
+    <button id="btn-toggle-sidebar" title="Guardar o mostrar el panel lateral">▶ Ocultar panel</button>
+
     <!-- HUD EN CARRERA -->
     <div class="hud-top">
       <div class="hud-card">
@@ -659,7 +702,10 @@
   </div>
 
   <aside>
-    <h1>🎄 Carreras de Trineos</h1>
+    <div class="aside-header">
+      <h1>🎄 Carreras de Trineos</h1>
+      <button id="btn-hide-sidebar-inside" title="Guardar menú lateral">Guardar ✕</button>
+    </div>
     <div style="font-size:11px;color:#94a3b8;">
       Carrera de <b>3 vueltas</b> • Fondos navideños estilizados por pista • Backend Rust en <code>localhost:8080</code>
     </div>
@@ -963,6 +1009,8 @@
     let trackGroup = new THREE.Group();
     let skyCloudsGroup = new THREE.Group();
     let auroraRibbons = [];
+    let animatedSpectators = []; // Público animado (salta y anima en olas en la última pista!)
+    let animatedTrackProps = []; // Decoración exterior con animación (estrellas, braseros, cristales)
     let itemBoxes = [];        // Filas de cubos ? arcoíris sobre la pista
     let activeProjectiles = []; // Bolas de nieve teledirigidas (Red Shell style)
     let activeTraps = [];      // Trampas heladas / plátanos dejados atrás
@@ -1383,10 +1431,195 @@
       return g;
     }
 
+    /** Construye un puesto de mercado navideño con toldo rayado rojo/blanco y luces cálidas. */
+    function createMarketStall(scale = 1.0) {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(3.6, 1.4, 2.0),
+        new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })
+      );
+      base.position.y = 0.7;
+      g.add(base);
+      const postMat = new THREE.MeshStandardMaterial({ color: 0x5d4037 });
+      for (const px of [-1.6, 1.6]) {
+        for (const pz of [-0.85, 0.85]) {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.0, 6), postMat);
+          p.position.set(px, 1.5, pz);
+          g.add(p);
+        }
+      }
+      for (let s = 0; s < 5; s++) {
+        const stripe = new THREE.Mesh(
+          new THREE.BoxGeometry(0.76, 0.22, 2.4),
+          new THREE.MeshStandardMaterial({ color: s % 2 === 0 ? 0xdc2626 : 0xffffff, roughness: 0.45 })
+        );
+        stripe.position.set(-1.52 + s * 0.76, 3.05, 0);
+        stripe.rotation.x = 0.15;
+        g.add(stripe);
+      }
+      const lantern = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 8, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.4 })
+      );
+      lantern.position.set(0, 2.55, 0.85);
+      g.add(lantern);
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    /** Construye una bola de nieve gigante luminosa / torre de teleférico para Glaciar Alpino. */
+    function createGiantSnowGlobe(scale = 1.0) {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.7, 2.0, 1.0, 16),
+        new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4, metalness: 0.2 })
+      );
+      base.position.y = 0.5;
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(1.75, 16, 12),
+        new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42, roughness: 0.1 })
+      );
+      dome.position.y = 2.15;
+      const miniTree = createChristmasTree(0.28, true);
+      miniTree.position.y = 1.0;
+      g.add(base, dome, miniTree);
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    /** Construye un brasero volcánico navideño con fuego animado. */
+    function createLavaBrazier(scale = 1.0) {
+      const g = new THREE.Group();
+      const bowl = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.4, 0.8, 1.8, 8),
+        new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.9 })
+      );
+      bowl.position.y = 0.9;
+      const flame = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.95, 0),
+        new THREE.MeshStandardMaterial({ color: 0xff6d00, emissive: 0xf97316, emissiveIntensity: 1.5 })
+      );
+      flame.position.y = 2.3;
+      g.add(bowl, flame);
+      animatedTrackProps.push({ mesh: flame, baseY: 2.3, phase: Math.random() * 6, kind: 'bobSpin' });
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    /** Construye un monolito de cristal flotante giratorio para Cañón de Cristal. */
+    function createFloatingCrystalMonolith(scale = 1.0) {
+      const g = new THREE.Group();
+      const ped = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.2, 1.5, 1.1, 6),
+        new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4 })
+      );
+      ped.position.y = 0.55;
+      const gem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(1.35, 0),
+        new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x06b6d4, emissiveIntensity: 0.9, roughness: 0.12 })
+      );
+      gem.scale.set(0.8, 1.8, 0.8);
+      gem.position.y = 3.4;
+      g.add(ped, gem);
+      animatedTrackProps.push({ mesh: gem, baseY: 3.4, phase: Math.random() * 6, kind: 'bobSpin' });
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    /**
+     * Construye una grada de estadio navideño llena de PÚBLICO ANIMADO (24 espectadores
+     * con abrigos de colores, gorros y varitas luminosas saltando en olas) para la última pista!
+     */
+    function createAnimatedGrandstand() {
+      const g = new THREE.Group();
+      const standMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.5 });
+
+      // 3 niveles escalonados de gradas
+      for (let row = 0; row < 3; row++) {
+        const tier = new THREE.Mesh(new THREE.BoxGeometry(16.0, 1.1, 2.2), standMat);
+        tier.position.set(0, 0.55 + row * 1.15, -row * 2.0);
+        g.add(tier);
+      }
+      // Techo festivo con luces navideñas
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(16.8, 0.45, 7.2), trimMat);
+      roof.position.set(0, 6.8, -2.0);
+      roof.rotation.x = 0.12;
+      g.add(roof);
+      for (const px of [-7.6, 7.6]) {
+        const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 6.8, 8), goldMat);
+        pil.position.set(px, 3.4, -4.6);
+        g.add(pil);
+      }
+      // Guirnalda de focos sobre la grada
+      const bulbCols = [0xfacc15, 0x38bdf8, 0x4ade80, 0xf472b6, 0xef4444];
+      for (let b = -7; b <= 7; b++) {
+        const c = bulbCols[Math.abs(b) % bulbCols.length];
+        const bulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.22, 8, 8),
+          new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.4 })
+        );
+        bulb.position.set(b * 1.05, 6.45, 1.45);
+        g.add(bulb);
+      }
+
+      // 24 espectadores animados (3 filas x 8 personas)
+      const coatColors = [0xef4444, 0x22c55e, 0x38bdf8, 0xfacc15, 0xf472b6, 0xa855f7, 0xf97316];
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4c7a1, roughness: 0.6 });
+      const headGeo = new THREE.SphereGeometry(0.32, 8, 8);
+      const bodyGeo = new THREE.CylinderGeometry(0.28, 0.38, 0.95, 8);
+      const stickGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.85, 6);
+
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 8; col++) {
+          const fan = new THREE.Group();
+          const c = coatColors[(row * 3 + col) % coatColors.length];
+          const coatMat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 });
+
+          const body = new THREE.Mesh(bodyGeo, coatMat);
+          body.position.y = 0.48;
+          const head = new THREE.Mesh(headGeo, skinMat);
+          head.position.y = 1.18;
+          const hat = new THREE.Mesh(
+            new THREE.ConeGeometry(0.30, 0.55, 7),
+            new THREE.MeshStandardMaterial({ color: (col % 2 === 0) ? 0xdc2626 : 0x16a34a })
+          );
+          hat.position.y = 1.56;
+
+          // Brazos/varita luminosa animada que agita el público
+          const stickCol = bulbCols[(row + col) % bulbCols.length];
+          const stick = new THREE.Mesh(
+            stickGeo,
+            new THREE.MeshStandardMaterial({ color: stickCol, emissive: stickCol, emissiveIntensity: 1.3 })
+          );
+          stick.position.set(0.42, 1.25, 0.15);
+          stick.rotation.z = -0.35;
+
+          fan.add(body, head, hat, stick);
+          const baseX = -6.6 + col * 1.88;
+          const baseY = 1.1 + row * 1.15;
+          const baseZ = -row * 2.0 + 0.2;
+          fan.position.set(baseX, baseY, baseZ);
+          g.add(fan);
+
+          animatedSpectators.push({
+            fan,
+            stick,
+            baseY,
+            phase: col * 0.55 + row * 0.9,
+          });
+        }
+      }
+      return g;
+    }
+
     function rebuildTrack(tr) {
       scene.remove(trackGroup);
       trackGroup = new THREE.Group();
       scene.add(trackGroup);
+      animatedSpectators = [];
+      animatedTrackProps = [];
 
       scene.fog = new THREE.Fog(tr.fogColor, 85, 340);
       hemi.intensity = tr.isNight ? 0.85 : 1.3;
@@ -1608,19 +1841,23 @@
           if (!isClearOfTrack(p.x, p.z, tr, 12.2)) continue;
 
           let prop;
-          const variant = (i + (side > 0 ? 1 : 0)) % 4;
+          const variant = (i + (side > 0 ? 1 : 0)) % 5;
 
           if (tr.themeKey === 'alpine_christmas') {
-            prop = variant === 0 ? createCandyCane(1.1)
+            prop = variant === 0 ? createCandyCane(1.15)
                  : variant === 1 ? createChristmasCabin(0.95)
+                 : variant === 2 ? createGiantSnowGlobe(1.1)
                  : createChristmasTree(1.0 + (i % 3) * 0.18, false);
           } else if (tr.themeKey === 'village_christmas') {
-            prop = variant === 0 ? createSnowman(1.05)
+            prop = variant === 0 ? createSnowman(1.08)
                  : variant === 1 ? createChristmasCabin(1.0)
+                 : variant === 2 ? createMarketStall(1.15)
                  : createChristmasTree(1.05, true);
           } else if (tr.themeKey === 'volcano_christmas') {
             if (variant === 0) {
               prop = createChristmasTree(1.0, true);
+            } else if (variant === 1) {
+              prop = createLavaBrazier(1.25);
             } else {
               const g = new THREE.Group();
               const cone = new THREE.Mesh(
@@ -1641,6 +1878,8 @@
               prop = createChristmasTree(1.0, true);
             } else if (variant === 1) {
               prop = createGiftBox(2.2, 0x0284c7, 0xffffff);
+            } else if (variant === 2) {
+              prop = createFloatingCrystalMonolith(1.2);
             } else {
               const shard = new THREE.Mesh(
                 new THREE.OctahedronGeometry(2.2, 0),
@@ -1654,12 +1893,45 @@
             // northpole_night
             prop = variant === 0 ? createCandyCane(1.25)
                  : variant === 1 ? createSnowman(1.1)
+                 : variant === 2 ? createMarketStall(1.1)
                  : createChristmasTree(1.2, true);
           }
 
           prop.position.set(p.x, 0, p.z);
           prop.rotation.y = (i * 0.9) % (Math.PI * 2);
           trackGroup.add(prop);
+        }
+      }
+
+      // PÚBLICO ANIMADO EN GRADAS DE ESTADIO NAVIDEÑO + ARCOS NEÓN PARA LA ÚLTIMA PISTA (5. Pista Aurora Turbo)
+      if (tr.themeKey === 'northpole_night') {
+        const standSpots = [
+          { u: 0.03, side: 1 },
+          { u: 0.97, side: -1 },
+          { u: 0.28, side: -1 },
+          { u: 0.63, side: 1 },
+        ];
+        for (const spot of standSpots) {
+          const f = trackFrame(spot.u, tr);
+          const pos = f.pos.clone().addScaledVector(f.right, spot.side * 15.5);
+          if (!isClearOfTrack(pos.x, pos.z, tr, 11.0)) continue;
+          const stand = createAnimatedGrandstand();
+          stand.position.set(pos.x, Math.max(0, f.pos.y - 0.3), pos.z);
+          // Mirar directamente hacia la pista!
+          stand.lookAt(f.pos.x, stand.position.y, f.pos.z);
+          trackGroup.add(stand);
+        }
+
+        // Arcos luminosos festivos altos sobre las 3 rectas de Aurora Turbo
+        for (const archU of [0.28, 0.63, 0.90]) {
+          const f = trackFrame(archU, tr);
+          const neonArch = new THREE.Mesh(
+            new THREE.TorusGeometry(8.5, 0.35, 10, 28, Math.PI),
+            new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 1.1 })
+          );
+          neonArch.position.copy(f.pos).add(new THREE.Vector3(0, 1.0, 0));
+          neonArch.lookAt(f.pos.clone().add(f.fwd));
+          trackGroup.add(neonArch);
         }
       }
 
@@ -2158,6 +2430,24 @@
       }
     }
 
+    // Botones para guardar / mostrar el panel lateral derecho
+    function toggleSidebarPanel() {
+      const collapsed = document.body.classList.toggle('sidebar-collapsed');
+      document.getElementById('btn-toggle-sidebar').textContent =
+        collapsed ? '◀ Mostrar panel' : '▶ Ocultar panel';
+      // Redimensionar canvas 3D durante y al terminar la transición CSS
+      const doResize = () => {
+        camera.aspect = wrap.clientWidth / wrap.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+        resizePreviewRenderer();
+      };
+      doResize();
+      setTimeout(doResize, 240);
+    }
+    document.getElementById('btn-toggle-sidebar').addEventListener('click', toggleSidebarPanel);
+    document.getElementById('btn-hide-sidebar-inside').addEventListener('click', toggleSidebarPanel);
+
     // Botones UI
     document.getElementById('btn-start-race').addEventListener('click', startRaceWithCountdown);
     document.getElementById('btn-open-menu').addEventListener('click', openStartMenu);
@@ -2456,6 +2746,17 @@
         rb.rotation.y += dt * (0.025 + k * 0.01);
         rb.material.opacity = 0.16 + Math.sin(now * 0.0012 + k) * 0.07;
       });
+      // Animar público en gradas (saltos en ola mexicana + agitación de varitas luminosas!)
+      for (const s of animatedSpectators) {
+        const wave = Math.sin(now * 0.0085 + s.phase);
+        s.fan.position.y = s.baseY + Math.max(0, wave) * 0.52;
+        s.stick.rotation.z = -0.35 + Math.sin(now * 0.014 + s.phase) * 0.55;
+      }
+      // Animar props exteriores (cristales flotantes y llamas de braseros)
+      for (const pr of animatedTrackProps) {
+        pr.mesh.rotation.y += dt * 1.6;
+        pr.mesh.position.y = pr.baseY + Math.sin(now * 0.004 + pr.phase) * 0.35;
+      }
       cameraShake = Math.max(0, cameraShake - dt * 1.8);
 
       if (racerActors.length) {

@@ -694,12 +694,12 @@
           [-78, 3.2, 18], [-48, 1.8, 54],
         ],
         hazards: [
-          { type: 'jump', u: 0.18, lane: 0.0, width: 3.5 },
-          { type: 'bump', u: 0.34, lane: -2.0, width: 2.6 },
-          { type: 'obstacle', u: 0.49, lane: 1.8, width: 1.9 },
-          { type: 'jump', u: 0.67, lane: 0.0, width: 3.5 },
-          { type: 'bump', u: 0.81, lane: 1.9, width: 2.6 },
-          { type: 'obstacle', u: 0.90, lane: -1.8, width: 1.9 },
+          { type: 'bump', u: 0.16, lane: -2.0, width: 2.6 },
+          { type: 'obstacle', u: 0.34, lane: 1.9, width: 1.9 },
+          { type: 'jump', u: 0.48, lane: 0.0, width: 4.0 },   // Recta trasera principal
+          { type: 'bump', u: 0.66, lane: 1.9, width: 2.6 },
+          { type: 'obstacle', u: 0.81, lane: -1.8, width: 1.9 },
+          { type: 'jump', u: 0.94, lane: 0.0, width: 4.0 },   // Recta de meta
         ],
       },
       {
@@ -719,13 +719,13 @@
           [-88, 5.0, -24], [-58, 3.2, 14], [-82, 2.8, 50], [-42, 1.8, 68],
         ],
         hazards: [
-          { type: 'bump', u: 0.12, lane: 1.8, width: 2.6 },
-          { type: 'jump', u: 0.24, lane: 0.0, width: 3.5 },
-          { type: 'obstacle', u: 0.38, lane: -2.1, width: 1.9 },
-          { type: 'bump', u: 0.52, lane: 0.0, width: 2.8 },
-          { type: 'obstacle', u: 0.66, lane: 2.2, width: 1.9 },
-          { type: 'jump', u: 0.79, lane: 0.0, width: 3.5 },
-          { type: 'obstacle', u: 0.91, lane: -1.6, width: 1.9 },
+          { type: 'bump', u: 0.14, lane: 1.8, width: 2.6 },
+          { type: 'obstacle', u: 0.25, lane: -2.1, width: 1.9 },
+          { type: 'jump', u: 0.37, lane: 0.0, width: 4.0 },   // Recta diagonal 1
+          { type: 'bump', u: 0.51, lane: 0.0, width: 2.8 },
+          { type: 'jump', u: 0.65, lane: 0.0, width: 4.0 },   // Recta central entre pinos
+          { type: 'obstacle', u: 0.79, lane: 2.1, width: 1.9 },
+          { type: 'jump', u: 0.91, lane: 0.0, width: 4.0 },   // Recta final antes de meta
         ],
       },
       {
@@ -745,13 +745,13 @@
           [-78, 5.0, 34], [-94, 3.8, -8], [-72, 2.8, -44], [-34, 2.0, -34],
         ],
         hazards: [
-          { type: 'jump', u: 0.14, lane: 0.0, width: 3.5 },
-          { type: 'obstacle', u: 0.27, lane: 2.0, width: 2.0 },
-          { type: 'bump', u: 0.40, lane: -1.8, width: 2.8 },
-          { type: 'jump', u: 0.55, lane: 0.0, width: 3.5 },
-          { type: 'obstacle', u: 0.69, lane: -2.0, width: 2.0 },
+          { type: 'obstacle', u: 0.16, lane: 2.0, width: 2.0 },
+          { type: 'jump', u: 0.28, lane: 0.0, width: 4.0 },   // Recta lateral derecha
+          { type: 'bump', u: 0.39, lane: -1.8, width: 2.8 },
+          { type: 'jump', u: 0.52, lane: 0.0, width: 4.0 },   // Recta sobre el puente elevado
+          { type: 'obstacle', u: 0.67, lane: -2.0, width: 2.0 },
           { type: 'bump', u: 0.80, lane: 1.9, width: 2.7 },
-          { type: 'obstacle', u: 0.90, lane: 0.0, width: 1.9 },
+          { type: 'jump', u: 0.94, lane: 0.0, width: 4.0 },   // Recta de llegada al cruce
         ],
       },
       {
@@ -771,13 +771,13 @@
           [-86, 6.4, 20], [-62, 3.4, 62],
         ],
         hazards: [
-          { type: 'bump', u: 0.13, lane: -1.8, width: 2.6 },
-          { type: 'jump', u: 0.25, lane: 0.0, width: 3.5 },
+          { type: 'bump', u: 0.14, lane: -1.8, width: 2.6 },
+          { type: 'jump', u: 0.24, lane: 0.0, width: 4.0 },   // Recta del primer tramo
           { type: 'obstacle', u: 0.37, lane: 2.1, width: 2.0 },
-          { type: 'jump', u: 0.52, lane: 0.0, width: 3.5 },
-          { type: 'bump', u: 0.64, lane: 1.7, width: 2.7 },
-          { type: 'obstacle', u: 0.76, lane: -2.0, width: 2.0 },
-          { type: 'obstacle', u: 0.89, lane: 1.5, width: 1.9 },
+          { type: 'jump', u: 0.55, lane: 0.0, width: 4.0 },   // Recta de bajada del cañón
+          { type: 'bump', u: 0.67, lane: 1.7, width: 2.7 },
+          { type: 'obstacle', u: 0.82, lane: -2.0, width: 2.0 },
+          { type: 'jump', u: 0.94, lane: 0.0, width: 4.0 },   // Recta principal de meta
         ],
       },
       {
@@ -797,14 +797,13 @@
           [-94, 7.8, -36], [-54, 4.2, 6], [-94, 5.4, 42], [-52, 2.6, 76],
         ],
         hazards: [
-          { type: 'jump', u: 0.11, lane: 0.0, width: 3.6 },
-          { type: 'obstacle', u: 0.22, lane: -2.2, width: 2.0 },
-          { type: 'bump', u: 0.33, lane: 1.8, width: 2.8 },
-          { type: 'jump', u: 0.46, lane: 0.0, width: 3.6 },
-          { type: 'obstacle', u: 0.58, lane: 2.2, width: 2.0 },
-          { type: 'bump', u: 0.70, lane: -1.9, width: 2.8 },
-          { type: 'jump', u: 0.81, lane: 0.0, width: 3.6 },
-          { type: 'obstacle', u: 0.91, lane: 0.0, width: 2.0 },
+          { type: 'obstacle', u: 0.16, lane: -2.2, width: 2.0 },
+          { type: 'jump', u: 0.28, lane: 0.0, width: 4.1 },   // Recta brazo 1
+          { type: 'bump', u: 0.37, lane: 1.8, width: 2.8 },
+          { type: 'obstacle', u: 0.51, lane: 2.2, width: 2.0 },
+          { type: 'jump', u: 0.63, lane: 0.0, width: 4.1 },   // Recta brazo 2
+          { type: 'bump', u: 0.79, lane: -1.9, width: 2.8 },
+          { type: 'jump', u: 0.90, lane: 0.0, width: 4.1 },   // Recta final turbo
         ],
       },
     ];

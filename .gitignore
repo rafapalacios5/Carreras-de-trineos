@@ -1,0 +1,18 @@
+# Rust
+target/
+**/*.rs.bk
+.env
+
+# Flutter / Dart
+mobile/.dart_tool/
+mobile/.packages
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+
+# Blender backups
+assets_blender/*.blend1
+assets_blender/*.blend2
+
+# macOS
+.DS_Store

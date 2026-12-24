@@ -1,0 +1,31 @@
+name: carreras_de_trineos
+description: App móvil Flutter offline-first con motor 3D, joystick, 5 circuitos y 6 competidores en trineo estilo Mario Kart.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  # Persistencia local Offline-First en SQLite
+  sqflite: ^2.3.3+1
+  path: ^1.9.0
+  # Sincronización REST con backend Rust (Axum)
+  http: ^1.2.2
+  # Generación de UUID v4 en el cliente para garantizar idempotencia
+  uuid: ^4.4.2
+  # Visor de los 6 modelos 3D (.glb) exportados desde Blender
+  model_viewer_plus: ^1.8.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/models/

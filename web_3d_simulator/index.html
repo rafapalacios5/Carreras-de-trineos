@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carreras de Trineos — Edición Navideña 3D (Modelos Blender GLB)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+      overflow: hidden;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+    }
+    #viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* ================== MENÚ DE INICIO ================== */
+    #start-menu {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, rgba(9, 14, 30, 0.88) 0%, rgba(15, 23, 42, 0.74) 55%, rgba(9, 14, 30, 0.90) 100%);
+      backdrop-filter: blur(7px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 22px;
+      overflow-y: auto;
+    }
+    .menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+      padding-bottom: 10px;
+    }
+    .menu-title {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #f87171, #fbbf24, #4ade80, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .menu-subtitle { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      margin: 12px 0;
+      flex: 1;
+      min-height: 0;
+    }
+    .menu-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 16px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .menu-box-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #38bdf8;
+    }
+
+    .racer-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .racer-card {
+      background: rgba(30, 41, 59, 0.75);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: left;
+      color: #f8fafc;
+    }
+    .racer-card:hover { background: rgba(51, 65, 85, 0.85); transform: translateY(-1px); }
+    .racer-card.selected {
+      border-color: #38bdf8;
+      background: rgba(30, 58, 138, 0.48);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+    }
+    .racer-card-top { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; }
+    .racer-swatch {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.85);
+      flex-shrink: 0;
+    }
+    .racer-meta { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+    .stat-bars { display: flex; gap: 6px; margin-top: 6px; font-size: 10px; color: #cbd5e1; }
+    .stat-pill { background: rgba(15, 23, 42, 0.82); padding: 2px 6px; border-radius: 6px; }
+
+    .track-cards { display: flex; flex-direction: column; gap: 8px; }
+    .track-card {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 10px;
+      align-items: center;
+      background: rgba(30, 41, 59, 0.75);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      color: #f8fafc;
+      text-align: left;
+    }
+    .track-card:hover { background: rgba(51, 65, 85, 0.85); }
+    .track-card.selected {
+      border-color: #fbbf24;
+      background: rgba(120, 53, 15, 0.36);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.22);
+    }
+    .track-svg-box {
+      width: 74px; height: 50px;
+      background: rgba(11, 17, 32, 0.85);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .track-name { font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+    .track-desc { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .track-hazards { font-size: 10px; color: #fbbf24; margin-top: 3px; }
+
+    .menu-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .menu-preview-note { font-size: 12px; color: #cbd5e1; }
+    #btn-start-race {
+      width: auto;
+      min-width: 250px;
+      padding: 13px 26px;
+      font-size: 16px;
+      font-weight: 900;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #dc2626, #16a34a);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.32);
+    }
+    #btn-start-race:hover { filter: brightness(1.08); }
+
+    /* ================== TABLA FINAL (FIN DE 3 VUELTAS) ================== */
+    #finish-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      background: rgba(9, 14, 30, 0.80);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .finish-card {
+      width: min(640px, 95%);
+      background: linear-gradient(180deg, #131f3a 0%, #0b1120 100%);
+      border: 2px solid #fbbf24;
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .finish-header {
+      text-align: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      padding-bottom: 10px;
+    }
+    .finish-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fbbf24;
+    }
+    .finish-sub { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
+    .finish-table {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .finish-row {
+      display: grid;
+      grid-template-columns: 44px 1.4fr 1fr 1fr 74px;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.72);
+      font-size: 13px;
+    }
+    .finish-row.is-player {
+      background: rgba(37, 99, 235, 0.34);
+      border: 1.5px solid #38bdf8;
+    }
+    .finish-row.header-row {
+      background: transparent;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      padding: 2px 12px;
+    }
+    .finish-actions {
+      display: flex;
+      gap: 10px;
+      padding-top: 6px;
+    }
+    .finish-actions button { flex: 1; padding: 11px; font-weight: 800; }
+
+    /* ================== CONTEO REGRESIVO & EVENTOS ================== */
+    #countdown-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 25;
+      font-size: 86px;
+      font-weight: 900;
+      color: #fbbf24;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.85);
+    }
+    #event-toast {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid #38bdf8;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    /* ================== HUD EN CARRERA ================== */
+    .hud-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .hud-card {
+      background: rgba(11, 17, 32, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 12px;
+      padding: 8px 14px;
+      pointer-events: auto;
+    }
+    .hud-label {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    .hud-value {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-sub { font-size: 11px; color: #94a3b8; }
+
+    #minimap-card {
+      position: absolute;
+      top: 84px;
+      right: 14px;
+      width: 126px;
+      height: 104px;
+      background: rgba(11, 17, 32, 0.74);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 12px;
+      padding: 6px;
+      pointer-events: none;
+    }
+    #minimap-svg { width: 100%; height: 100%; }
+
+    #joystick-zone {
+      position: absolute;
+      left: 22px;
+      bottom: 26px;
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.62);
+      border: 2.5px solid rgba(56, 189, 248, 0.8);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.25);
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #joystick-knob {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #38bdf8);
+      border: 2px solid #fff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      transform: translate(0px, 0px);
+    }
+    .joystick-hint {
+      position: absolute;
+      left: 20px;
+      bottom: 6px;
+      font-size: 11px;
+      color: #cbd5e1;
+      text-shadow: 0 1px 4px #000;
+    }
+
+    .viewport-actions {
+      position: absolute;
+      right: 16px;
+      bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ================== SLOT DE PODER MARIO KART (?) ================== */
+    #item-slot-wrap {
+      position: absolute;
+      top: 86px;
+      left: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #item-slot-box {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(236,72,153,0.45), rgba(56,189,248,0.45), rgba(74,222,128,0.45), rgba(250,204,21,0.45));
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 900;
+      backdrop-filter: blur(6px);
+      transition: transform 0.14s ease;
+    }
+    #item-slot-box.ready {
+      cursor: pointer;
+      animation: itemPulse 1.1s infinite ease-in-out;
+    }
+    @keyframes itemPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 18px rgba(250,204,21,0.55); }
+      50% { transform: scale(1.07); box-shadow: 0 0 28px rgba(56,189,248,0.9); }
+    }
+    #btn-use-power {
+      position: absolute;
+      left: 174px;
+      bottom: 44px;
+      z-index: 20;
+      width: auto;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 2px solid #facc15;
+      background: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: 0 6px 22px rgba(139, 92, 246, 0.55);
+      display: none;
+    }
+    #lightning-flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(186, 230, 253, 0.8);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      z-index: 24;
+    }
+
+    /* ================== PANEL LATERAL ================== */
+    aside {
+      background: #0f172a;
+      border-left: 1px solid #1e293b;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    h1 { font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+    .badge-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+
+    .section {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    button {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: #2563eb; border-color: #3b82f6; }
+    .btn-success { background: #16a34a; border-color: #22c55e; }
+    .btn-amber { background: #b45309; border-color: #f59e0b; }
+    .btn-danger { background: #991b1b; border-color: #ef4444; }
+    .btn-ghost { background: rgba(15, 23, 42, 0.85); border-color: #475569; padding: 7px 12px; width: auto; }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .lb-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 8px; border-radius: 8px; background: #0f172a; font-size: 12px;
+    }
+    .lb-left { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .pts { color: #fbbf24; font-weight: 800; }
+    .legend-row { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; }
+    #status-log {
+      font-size: 11px; color: #cbd5e1; background: #0b1120;
+      padding: 8px; border-radius: 8px; min-height: 44px; line-height: 1.4;
+    }
+    #loading-banner {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 40;
+      font-size: 15px;
+      font-weight: 600;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport-wrap">
+    <div id="loading-banner">
+      <div>🎄 Cargando los 6 modelos 3D (.glb) creados en Blender...</div>
+      <div id="loading-progress" style="font-size:12px;color:#38bdf8;">0 / 6</div>
+    </div>
+
+    <!-- MENÚ DE INICIO -->
+    <div id="start-menu">
+      <div class="menu-header">
+        <div>
+          <div class="menu-title">🎄 CARRERAS DE TRINEOS 3D • GRAND PRIX (3 VUELTAS)</div>
+          <div class="menu-subtitle">Elige tu competidor de Blender y uno de los 5 mundos navideños con formas y obstáculos únicos</div>
+        </div>
+        <div style="text-align:right;font-size:11px;color:#cbd5e1;">
+          <div>🏁 Carrera oficial: <b>3 vueltas</b></div>
+          <div>6 Modelos <code>.glb</code> + Backend Rust</div>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <div class="menu-box">
+          <div class="menu-box-title">1. Elige tu Piloto (6 Competidores)</div>
+          <div class="racer-cards" id="menu-racer-cards"></div>
+        </div>
+
+        <div class="menu-box">
+          <div class="menu-box-title">2. Elige el Circuito Navideño (5 Formas Distintas)</div>
+          <div class="track-cards" id="menu-track-cards"></div>
+        </div>
+      </div>
+
+      <div class="menu-footer">
+        <div class="menu-preview-note" id="menu-selection-summary">
+          Seleccionado: Mateo Blitz en 1. Glaciar Alpino
+        </div>
+        <button id="btn-start-race">🏁 ¡INICIAR CARRERA (3 VUELTAS)!</button>
+      </div>
+    </div>
+
+    <!-- MODAL DE RESULTADOS FINALES AL TERMINAR LA 3RA VUELTA -->
+    <div id="finish-modal">
+      <div class="finish-card">
+        <div class="finish-header">
+          <div class="finish-title">🏆 ¡CARRERA FINALIZADA! (3/3 VUELTAS)</div>
+          <div class="finish-sub" id="finish-track-subtitle">Clasificación final de los 6 competidores • Puntos estilo F1</div>
+        </div>
+
+        <div class="finish-table" id="finish-standings-table"></div>
+
+        <div class="finish-actions">
+          <button class="btn-primary" id="btn-finish-sync">🔄 Sincronizar con Backend</button>
+          <button class="btn-success" id="btn-finish-rematch">🔁 Revancha</button>
+          <button class="btn-amber" id="btn-finish-menu">🏠 Menú Inicio</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="countdown-overlay">3</div>
+    <div id="event-toast">🚀 ¡Salto Turbo!</div>
+    <div id="lightning-flash"></div>
+
+    <!-- SLOT DE PODER TIPO MARIO KART -->
+    <div id="item-slot-wrap">
+      <div id="item-slot-box" title="Recoge un cubo ? en la pista">❓</div>
+      <div class="hud-card" style="padding:6px 10px;">
+        <div class="hud-label" style="color:#f472b6;">Poder (?)</div>
+        <div id="item-slot-name" style="font-size:12px;font-weight:800;">Vacío</div>
+        <div style="font-size:10px;color:#94a3b8;">Pulsa Espacio o clic</div>
+      </div>
+    </div>
+
+    <button id="btn-use-power">⚡ USAR PODER (Espacio)</button>
+
+    <!-- HUD EN CARRERA -->
+    <div class="hud-top">
+      <div class="hud-card">
+        <div class="hud-label">Tiempo de Vuelta</div>
+        <div class="hud-value" id="hud-time">00:00.000</div>
+        <div class="hud-sub" id="hud-ms">0 ms • 1. Glaciar Alpino</div>
+      </div>
+      <div class="hud-card" style="text-align:center;border-color:rgba(251,191,36,0.55);">
+        <div class="hud-label" style="color:#fbbf24;">Vuelta</div>
+        <div class="hud-value" id="hud-lap">1 / 3</div>
+        <div class="hud-sub" id="hud-total-time">Total: 00:00.000</div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-label">Telemetría 3D</div>
+        <div class="hud-value" id="hud-speed">0 km/h</div>
+        <div class="hud-sub" id="hud-pos">Pos #1/6 • Manual</div>
+      </div>
+    </div>
+
+    <div id="minimap-card">
+      <svg id="minimap-svg" viewBox="0 0 120 96"></svg>
+    </div>
+
+    <div id="joystick-zone" title="Arrastra para manejar el trineo">
+      <div id="joystick-knob"></div>
+    </div>
+    <div class="joystick-hint">Joystick táctil/mouse o teclas WASD / Flechas</div>
+
+    <div class="viewport-actions">
+      <button class="btn-ghost" id="btn-open-menu">🏠 Menú Inicio</button>
+      <button class="btn-ghost" id="btn-cam">🎥 Cámara: Persecución</button>
+      <button class="btn-ghost" id="btn-autopilot">🤖 Piloto Auto: OFF</button>
+    </div>
+  </div>
+
+  <aside>
+    <h1>🎄 Carreras de Trineos</h1>
+    <div style="font-size:11px;color:#94a3b8;">
+      Carrera de <b>3 vueltas</b> • Fondos navideños estilizados por pista • Backend Rust en <code>localhost:8080</code>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Cubos de Poderes (❓) y Obstáculos</div>
+      <div class="legend-row"><span>❓ Cubo arcoíris</span><span>5 poderes aleatorios</span></div>
+      <div class="legend-row"><span>🍄 Turbo • ⭐ Estrella</span><span>Velocidad / Invencible</span></div>
+      <div class="legend-row"><span>❄️ Bola • 🍌 Trampa • ⚡ Rayo</span><span>Ataca rivales (Espacio)</span></div>
+      <div class="legend-row"><span>🟨 Rampa • ⬛ Bache • 🎁 Regalo</span><span>Salto / Freno / Choque</span></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Control Rápido</div>
+      <button class="btn-primary" id="btn-side-menu">🏠 Cambiar Piloto / Circuito</button>
+      <button class="btn-success" id="btn-lap">🏁 Registrar vuelta actual (Local)</button>
+      <div class="row">
+        <button class="btn-amber" id="btn-demo-valid">Demo ≥40s</button>
+        <button class="btn-danger" id="btn-demo-invalid">Demo &lt;40s</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Offline-First y Sincronización</div>
+      <label class="toggle-row">
+        <span>✈️ Modo Avión (offline)</span>
+        <input type="checkbox" id="airplane-toggle" style="width:auto;transform:scale(1.25);" />
+      </label>
+      <button class="btn-primary" id="btn-sync">🔄 Sincronizar con Backend Rust (<span id="pending-count">0</span>)</button>
+      <div id="status-log">Elige piloto y circuito navideño en el menú para iniciar la carrera de 3 vueltas.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">🏆 Leaderboard Local-First (Puntos F1)</div>
+      <div id="leaderboard-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const BACKEND_URL = 'http://localhost:8080';
+    const TOTAL_LAPS = 3;
+    const F1_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+    const MEDALS = ['🥇', '🥈', '🥉', '#4', '#5', '#6'];
+
+    const RACERS = [
+      { id: 'mateo_red', name: 'Mateo Blitz', headgear: 'Gorra roja y bigote', color: '#db1414', glb: '/mobile/assets/models/sled_01_mateo_red.glb', vel: '★★★★☆', man: '★★★★☆', baseMps: 31.2, lane: -2.6, phase: 0.00 },
+      { id: 'lucas_green', name: 'Lucas Drift', headgear: 'Gorra alta y gafas', color: '#0f9e38', glb: '/mobile/assets/models/sled_02_lucas_green.glb', vel: '★★★☆☆', man: '★★★★★', baseMps: 30.4, lane: 2.6, phase: 0.004 },
+      { id: 'sofia_pink', name: 'Sofía Frost', headgear: 'Corona dorada', color: '#f2529e', glb: '/mobile/assets/models/sled_03_sofia_pink.glb', vel: '★★★★☆', man: '★★★★★', baseMps: 31.6, lane: -1.3, phase: 0.008 },
+      { id: 'tobi_blue', name: 'Tobi Turbo', headgear: 'Casco champiñón', color: '#1461eb', glb: '/mobile/assets/models/sled_04_tobi_blue.glb', vel: '★★★★★', man: '★★★☆☆', baseMps: 30.8, lane: 1.3, phase: 0.012 },
+      { id: 'bruno_yellow', name: 'Bruno Nitro', headgear: 'Casco vikingo', color: '#f5bd0d', glb: '/mobile/assets/models/sled_05_bruno_yellow.glb', vel: '★★★★★', man: '★★★☆☆', baseMps: 30.1, lane: -3.0, phase: 0.016 },
+      { id: 'valeria_purple', name: 'Valeria Shadow', headgear: 'Casco aero neón', color: '#611abd', glb: '/mobile/assets/models/sled_06_valeria_purple.glb', vel: '★★★★★', man: '★★★★☆', baseMps: 31.9, lane: 3.0, phase: 0.020 },
+    ];
+
+    /**
+     * 5 CIRCUITOS CON FORMAS ÚNICAS + AMBIENTACIÓN NAVIDEÑA ESTILIZADA
+     * (Inspirado en la foto de referencia: cielo degradado vibrante, nubes esponjosas,
+     * cordillera de picos nevados y agujas lejanas en capas + decoración navideña propia).
+     */
+    const TRACKS = [
+      {
+        id: 'glaciar_alpino',
+        name: '1. Glaciar Alpino',
+        difficulty: 'Fácil',
+        shapeLabel: 'Óvalo alpino soleado • Árboles navideños y bastones',
+        skyTop: '#1685f5', skyMid: '#59c3ff', skyHorizon: '#e4f6ff',
+        fogColor: 0xbce6ff, groundColor: 0xecf7ff, roadColor: 0x80b9eb,
+        curbA: 0xdc2626, curbB: 0xffffff,
+        mountainNear: 0xb58668, mountainCap: 0xf8fcff, mountainFar: 0x6ea8e5,
+        cloudColor: 0xffffff, isNight: false, hasAurora: false,
+        themeKey: 'alpine_christmas',
+        points: [
+          [0, 1.5, 62], [44, 1.8, 58], [76, 3.2, 34], [80, 4.0, -8],
+          [60, 3.0, -48], [16, 2.0, -56], [-36, 2.6, -54], [-74, 4.4, -26],
+          [-78, 3.2, 18], [-48, 1.8, 54],
+        ],
+        hazards: [
+          { type: 'jump', u: 0.18, lane: 0.0, width: 3.5 },
+          { type: 'bump', u: 0.34, lane: -2.0, width: 2.6 },
+          { type: 'obstacle', u: 0.49, lane: 1.8, width: 1.9 },
+          { type: 'jump', u: 0.67, lane: 0.0, width: 3.5 },
+          { type: 'bump', u: 0.81, lane: 1.9, width: 2.6 },
+          { type: 'obstacle', u: 0.90, lane: -1.8, width: 1.9 },
+        ],
+      },
+      {
+        id: 'bosque_nevado',
+        name: '2. Bosque Nevado',
+        difficulty: 'Media',
+        shapeLabel: 'Aldea navideña en "S" • Cabañas, pinos y muñecos de nieve',
+        skyTop: '#1d78b8', skyMid: '#68d2e8', skyHorizon: '#fef3c7',
+        fogColor: 0xbde8eb, groundColor: 0xe6f7f2, roadColor: 0x658899,
+        curbA: 0x15803d, curbB: 0xfef2f2,
+        mountainNear: 0x4f7a68, mountainCap: 0xf5fffc, mountainFar: 0x6ba7c4,
+        cloudColor: 0xfffdf5, isNight: false, hasAurora: false,
+        themeKey: 'village_christmas',
+        points: [
+          [0, 1.5, 68], [52, 2.2, 66], [84, 4.5, 36], [56, 3.6, 6],
+          [88, 5.2, -32], [44, 3.8, -68], [-8, 2.2, -40], [-48, 4.4, -68],
+          [-88, 5.0, -24], [-58, 3.2, 14], [-82, 2.8, 50], [-42, 1.8, 68],
+        ],
+        hazards: [
+          { type: 'bump', u: 0.12, lane: 1.8, width: 2.6 },
+          { type: 'jump', u: 0.24, lane: 0.0, width: 3.5 },
+          { type: 'obstacle', u: 0.38, lane: -2.1, width: 1.9 },
+          { type: 'bump', u: 0.52, lane: 0.0, width: 2.8 },
+          { type: 'obstacle', u: 0.66, lane: 2.2, width: 1.9 },
+          { type: 'jump', u: 0.79, lane: 0.0, width: 3.5 },
+          { type: 'obstacle', u: 0.91, lane: -1.6, width: 1.9 },
+        ],
+      },
+      {
+        id: 'volcan_helado',
+        name: '3. Volcán Helado',
+        difficulty: 'Alta',
+        shapeLabel: 'Figura en "8" elevada • Atardecer navideño y cumbres de fuego',
+        skyTop: '#4c1d4f', skyMid: '#d9534f', skyHorizon: '#fde08d',
+        fogColor: 0xb85c4e, groundColor: 0x47333e, roadColor: 0x56647c,
+        curbA: 0xea580c, curbB: 0xfde047,
+        mountainNear: 0x6b3a3a, mountainCap: 0xffedd5, mountainFar: 0x8f4c64,
+        cloudColor: 0xffd7ba, isNight: false, hasAurora: false,
+        themeKey: 'volcano_christmas',
+        points: [
+          [0, 1.6, 0], [34, 2.0, 34], [74, 3.0, 44], [94, 4.5, 10],
+          [78, 5.2, -32], [38, 8.8, -30], [0, 12.8, 0], [-38, 8.8, 30],
+          [-78, 5.0, 34], [-94, 3.8, -8], [-72, 2.8, -44], [-34, 2.0, -34],
+        ],
+        hazards: [
+          { type: 'jump', u: 0.14, lane: 0.0, width: 3.5 },
+          { type: 'obstacle', u: 0.27, lane: 2.0, width: 2.0 },
+          { type: 'bump', u: 0.40, lane: -1.8, width: 2.8 },
+          { type: 'jump', u: 0.55, lane: 0.0, width: 3.5 },
+          { type: 'obstacle', u: 0.69, lane: -2.0, width: 2.0 },
+          { type: 'bump', u: 0.80, lane: 1.9, width: 2.7 },
+          { type: 'obstacle', u: 0.90, lane: 0.0, width: 1.9 },
+        ],
+      },
+      {
+        id: 'canyon_cristal',
+        name: '4. Cañón de Cristal',
+        difficulty: 'Alta',
+        shapeLabel: 'Triángulo glaciar • Agujas de hielo y regalos escarchados',
+        skyTop: '#0d47a1', skyMid: '#29b6f6', skyHorizon: '#e0f7fa',
+        fogColor: 0x9de6f7, groundColor: 0xd4f4fc, roadColor: 0x3b7db3,
+        curbA: 0x00e5ff, curbB: 0xffffff,
+        mountainNear: 0x4b93c9, mountainCap: 0xffffff, mountainFar: 0x7bc8f6,
+        cloudColor: 0xf0fcff, isNight: false, hasAurora: false,
+        themeKey: 'crystal_christmas',
+        points: [
+          [0, 2.0, 74], [64, 3.8, 62], [92, 6.8, 22], [44, 4.2, -6],
+          [66, 7.6, -54], [8, 9.2, -84], [-46, 5.8, -56], [-26, 3.0, -8],
+          [-86, 6.4, 20], [-62, 3.4, 62],
+        ],
+        hazards: [
+          { type: 'bump', u: 0.13, lane: -1.8, width: 2.6 },
+          { type: 'jump', u: 0.25, lane: 0.0, width: 3.5 },
+          { type: 'obstacle', u: 0.37, lane: 2.1, width: 2.0 },
+          { type: 'jump', u: 0.52, lane: 0.0, width: 3.5 },
+          { type: 'bump', u: 0.64, lane: 1.7, width: 2.7 },
+          { type: 'obstacle', u: 0.76, lane: -2.0, width: 2.0 },
+          { type: 'obstacle', u: 0.89, lane: 1.5, width: 1.9 },
+        ],
+      },
+      {
+        id: 'aurora_turbo',
+        name: '5. Pista Aurora Turbo',
+        difficulty: 'Experta',
+        shapeLabel: 'Nochebuena en estrella • Aurora boreal, árboles iluminados y luna',
+        skyTop: '#05081d', skyMid: '#0d2247', skyHorizon: '#166b6b',
+        fogColor: 0x103047, groundColor: 0x1a2644, roadColor: 0x2f467a,
+        curbA: 0x22c55e, curbB: 0xef4444,
+        mountainNear: 0x283a66, mountainCap: 0xbae6fd, mountainFar: 0x1e4e6e,
+        cloudColor: 0x64748b, isNight: true, hasAurora: true,
+        themeKey: 'northpole_night',
+        points: [
+          [0, 2.0, 82], [58, 3.2, 74], [96, 5.8, 34], [54, 4.0, 4],
+          [94, 7.4, -40], [46, 5.0, -82], [0, 3.0, -48], [-46, 6.2, -82],
+          [-94, 7.8, -36], [-54, 4.2, 6], [-94, 5.4, 42], [-52, 2.6, 76],
+        ],
+        hazards: [
+          { type: 'jump', u: 0.11, lane: 0.0, width: 3.6 },
+          { type: 'obstacle', u: 0.22, lane: -2.2, width: 2.0 },
+          { type: 'bump', u: 0.33, lane: 1.8, width: 2.8 },
+          { type: 'jump', u: 0.46, lane: 0.0, width: 3.6 },
+          { type: 'obstacle', u: 0.58, lane: 2.2, width: 2.0 },
+          { type: 'bump', u: 0.70, lane: -1.9, width: 2.8 },
+          { type: 'jump', u: 0.81, lane: 0.0, width: 3.6 },
+          { type: 'obstacle', u: 0.91, lane: 0.0, width: 2.0 },
+        ],
+      },
+    ];
+
+    for (const tr of TRACKS) {
+      const vecs = tr.points.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+      tr.curve = new THREE.CatmullRomCurve3(vecs, true, 'catmullrom', 0.45);
+      tr.lengthMeters = tr.curve.getLength();
+      tr.samples = tr.curve.getSpacedPoints(180);
+    }
+
+    // --- Estado del juego ---
+    let gameState = 'menu'; // 'menu' | 'countdown' | 'racing' | 'finished'
+    let selectedRacerId = RACERS[0].id;
+    let selectedTrack = TRACKS[0];
+    let cameraMode = 'chase';
+    let autopilot = false;
+    let raceStartPerf = performance.now();
+    let lapStartPerf = performance.now();
+    let joy = { x: 0, y: 0 };
+    const keys = {};
+    let cameraShake = 0;
+    let toastTimer = null;
+
+    // --- Almacenamiento local Offline-First ---
+    const LS_LAPS = 'trineos_local_laps_v1';
+    const LS_REMOTE = 'trineos_remote_lb_v1';
+    const loadLocalLaps = () => JSON.parse(localStorage.getItem(LS_LAPS) || '[]');
+    const saveLocalLaps = (arr) => localStorage.setItem(LS_LAPS, JSON.stringify(arr));
+    const loadRemoteLb = () => JSON.parse(localStorage.getItem(LS_REMOTE) || '{}');
+    const saveRemoteLb = (obj) => localStorage.setItem(LS_REMOTE, JSON.stringify(obj));
+
+    function uuidv4() {
+      return crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+
+    function fmtMs(ms) {
+      const safe = Math.max(0, Math.round(ms));
+      const m = Math.floor(safe / 60000);
+      const s = Math.floor((safe % 60000) / 1000);
+      const rem = safe % 1000;
+      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(rem).padStart(3,'0')}`;
+    }
+
+    function setLog(msg) {
+      document.getElementById('status-log').textContent = msg;
+    }
+
+    function showToast(text, borderColor = '#38bdf8') {
+      const el = document.getElementById('event-toast');
+      el.textContent = text;
+      el.style.borderColor = borderColor;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1600);
+    }
+
+    function buildTrackSvgPath(tr, w, h, pad) {
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      for (const p of tr.samples) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.z < minZ) minZ = p.z;
+        if (p.z > maxZ) maxZ = p.z;
+      }
+      const spanX = Math.max(1, maxX - minX);
+      const spanZ = Math.max(1, maxZ - minZ);
+      const scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanZ);
+      const offX = (w - spanX * scale) / 2;
+      const offY = (h - spanZ * scale) / 2;
+      const project = (pt) => [offX + (pt.x - minX) * scale, offY + (pt.z - minZ) * scale];
+      const d = tr.samples.map((p, i) => {
+        const [x, y] = project(p);
+        return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ') + ' Z';
+      return { d, project };
+    }
+
+    // --- Escena Three.js ---
+    const wrap = document.getElementById('viewport-wrap');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(58, wrap.clientWidth / wrap.clientHeight, 0.2, 900);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    wrap.appendChild(renderer.domElement);
+
+    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.25);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfffbeb, 2.2);
+    sun.position.set(60, 110, 45);
+    scene.add(sun);
+
+    // Nieve 3D
+    const snowGeo = new THREE.BufferGeometry();
+    const snowCount = 900;
+    const snowPos = new Float32Array(snowCount * 3);
+    for (let i = 0; i < snowCount; i++) {
+      snowPos[i * 3] = (Math.random() - 0.5) * 320;
+      snowPos[i * 3 + 1] = Math.random() * 70;
+      snowPos[i * 3 + 2] = (Math.random() - 0.5) * 320;
+    }
+    snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+    scene.add(new THREE.Points(
+      snowGeo,
+      new THREE.PointsMaterial({ color: 0xffffff, size: 0.48, transparent: true, opacity: 0.78 })
+    ));
+
+    let trackGroup = new THREE.Group();
+    let skyCloudsGroup = new THREE.Group();
+    let auroraRibbons = [];
+    let itemBoxes = [];        // Filas de cubos ? arcoíris sobre la pista
+    let activeProjectiles = []; // Bolas de nieve teledirigidas (Red Shell style)
+    let activeTraps = [];      // Trampas heladas / plátanos dejados atrás
+    let playerHeldPower = null;
+    let rouletteTimer = 0;
+    let roulettePendingPower = null;
+    scene.add(trackGroup);
+    let minimapProjector = null;
+
+    const POWER_UPS = [
+      { id: 'turbo',     icon: '🍄', name: 'Turbo Cohete',     color: '#f97316', desc: 'Velocidad máxima por 3s' },
+      { id: 'snowball',  icon: '❄️', name: 'Bola Teledirigida', color: '#38bdf8', desc: 'Persigue y golpea al rival delante' },
+      { id: 'trap',      icon: '🍌', name: 'Trampa Helada',    color: '#facc15', desc: 'Suelta trampa atrás para frenar rivales' },
+      { id: 'star',      icon: '⭐', name: 'Estrella Arcoíris', color: '#fbbf24', desc: 'Invencible + velocidad + empuje 5.5s' },
+      { id: 'lightning', icon: '⚡', name: 'Rayo Congelante',  color: '#a855f7', desc: 'Congela y frena a todos los rivales' },
+    ];
+
+    /** Genera la textura del cubo arcoíris con lunares y signo "?" igual a la imagen de referencia. */
+    function createItemBoxTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+
+      // Fondo arcoíris iridescente diagonal
+      const g = ctx.createLinearGradient(0, 0, 256, 256);
+      g.addColorStop(0.0, '#ff3b9a');
+      g.addColorStop(0.28, '#c084fc');
+      g.addColorStop(0.52, '#38f8c4');
+      g.addColorStop(0.76, '#fde047');
+      g.addColorStop(1.0, '#fb7185');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Patrón de lunares translúcidos estilo Mario Kart
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      for (let y = 20; y < 256; y += 34) {
+        for (let x = 20; x < 256; x += 34) {
+          ctx.beginPath();
+          ctx.arc(x, y, 11, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Borde brillante del cubo
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, 246, 246);
+
+      // Signo "?" blanco con contorno azul cian grueso (igual a la foto!)
+      ctx.font = '900 170px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 24;
+      ctx.strokeStyle = '#00a8ff';
+      ctx.strokeText('?', 128, 138);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('?', 128, 138);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const ITEM_BOX_TEXTURE = createItemBoxTexture();
+    const ITEM_BOX_MAT = new THREE.MeshStandardMaterial({
+      map: ITEM_BOX_TEXTURE,
+      transparent: true,
+      opacity: 0.90,
+      roughness: 0.15,
+      metalness: 0.15,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0.25,
+    });
+    const ITEM_BOX_GEO = new THREE.BoxGeometry(1.55, 1.55, 1.55);
+
+    function updatePowerHud() {
+      const box = document.getElementById('item-slot-box');
+      const nameEl = document.getElementById('item-slot-name');
+      const btn = document.getElementById('btn-use-power');
+
+      if (rouletteTimer > 0) {
+        box.classList.remove('ready');
+        nameEl.textContent = 'Girando...';
+        btn.style.display = 'none';
+      } else if (playerHeldPower) {
+        box.textContent = playerHeldPower.icon;
+        box.classList.add('ready');
+        nameEl.textContent = playerHeldPower.name;
+        btn.textContent = `${playerHeldPower.icon} USAR: ${playerHeldPower.name.toUpperCase()} (Espacio)`;
+        btn.style.display = 'block';
+      } else {
+        box.textContent = '❓';
+        box.classList.remove('ready');
+        nameEl.textContent = 'Vacío';
+        btn.style.display = 'none';
+      }
+    }
+
+    function clearDynamicPowerEntities() {
+      for (const p of activeProjectiles) scene.remove(p.mesh);
+      for (const t of activeTraps) scene.remove(t.mesh);
+      activeProjectiles = [];
+      activeTraps = [];
+      playerHeldPower = null;
+      rouletteTimer = 0;
+      roulettePendingPower = null;
+      updatePowerHud();
+    }
+
+    function trackFrame(u, tr = selectedTrack) {
+      const uu = ((u % 1) + 1) % 1;
+      const pos = tr.curve.getPointAt(uu);
+      const fwd = tr.curve.getTangentAt(uu).normalize();
+      const up = new THREE.Vector3(0, 1, 0);
+      const right = new THREE.Vector3().crossVectors(fwd, up).normalize();
+      const nextFwd = tr.curve.getTangentAt((uu + 0.004) % 1).normalize();
+      const curv = new THREE.Vector3().crossVectors(fwd, nextFwd).y;
+      return { pos, fwd, right, curv };
+    }
+
+    function isClearOfTrack(x, z, tr, minClearance = 12.0) {
+      const minSq = minClearance * minClearance;
+      for (let i = 0; i < tr.samples.length; i += 2) {
+        const s = tr.samples[i];
+        const dx = s.x - x;
+        const dz = s.z - z;
+        if (dx * dx + dz * dz < minSq) return false;
+      }
+      return true;
+    }
+
+    /**
+     * Genera un Sky Dome con cielo degradado vibrante estilo Mario Kart (referencia)
+     * + estrellas en circuitos nocturnos + nubes 3D esponjosas + montañas/agujas nevadas en capas.
+     */
+    function buildFestiveBackdrop(tr, parentGroup) {
+      auroraRibbons = [];
+
+      // 1. Sky Dome con textura canvas degradada
+      const skyCanvas = document.createElement('canvas');
+      skyCanvas.width = 32;
+      skyCanvas.height = 256;
+      const ctx = skyCanvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0.0, tr.skyTop);
+      grad.addColorStop(0.45, tr.skyMid);
+      grad.addColorStop(0.66, tr.skyHorizon);
+      grad.addColorStop(1.0, tr.skyHorizon);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 32, 256);
+      const skyTex = new THREE.CanvasTexture(skyCanvas);
+      const skyDome = new THREE.Mesh(
+        new THREE.SphereGeometry(420, 28, 20),
+        new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+      );
+      parentGroup.add(skyDome);
+
+      // 2. Nubes 3D estilizadas esponjosas (inspiradas en la foto de referencia)
+      skyCloudsGroup = new THREE.Group();
+      const cloudMat = new THREE.MeshStandardMaterial({
+        color: tr.cloudColor,
+        emissive: tr.isNight ? 0x1e293b : 0xffffff,
+        emissiveIntensity: tr.isNight ? 0.2 : 0.35,
+        roughness: 0.9,
+        fog: false,
+      });
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2 + (i % 3) * 0.14;
+        const rad = 185 + (i % 4) * 38;
+        const height = 62 + (i % 5) * 14;
+        const cloud = new THREE.Group();
+        cloud.position.set(Math.cos(ang) * rad, height, Math.sin(ang) * rad);
+        cloud.lookAt(0, height, 0);
+        const puffs = [
+          [0, 0, 0, 14, 5.5, 8],
+          [-10, -1, 1, 9, 4.2, 6],
+          [11, -0.8, 0.5, 10, 4.4, 6.5],
+          [3, 3.2, -1, 8, 4.5, 6],
+        ];
+        for (const [px, py, pz, sx, sy, sz] of puffs) {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), cloudMat);
+          puff.position.set(px, py, pz);
+          puff.scale.set(sx, sy, sz);
+          cloud.add(puff);
+        }
+        skyCloudsGroup.add(cloud);
+      }
+      parentGroup.add(skyCloudsGroup);
+
+      // 3. Estrellas, Luna llena y Cortinas de Aurora Boreal en Pista 5 (Nochebuena)
+      if (tr.isNight) {
+        const starGeo = new THREE.BufferGeometry();
+        const starArr = new Float32Array(450 * 3);
+        for (let i = 0; i < 450; i++) {
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.random() * Math.PI * 0.42;
+          const r = 360;
+          starArr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+          starArr[i * 3 + 1] = r * Math.cos(phi) + 25;
+          starArr[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starArr, 3));
+        parentGroup.add(new THREE.Points(
+          starGeo,
+          new THREE.PointsMaterial({ color: 0xfef9c3, size: 1.9, fog: false })
+        ));
+
+        // Luna luminosa navideña
+        const moon = new THREE.Mesh(
+          new THREE.SphereGeometry(18, 20, 20),
+          new THREE.MeshBasicMaterial({ color: 0xfef3c7, fog: false })
+        );
+        moon.position.set(-140, 150, -240);
+        parentGroup.add(moon);
+      }
+
+      if (tr.hasAurora) {
+        const colors = [0x34d399, 0x22d3ee, 0xc084fc];
+        for (let k = 0; k < 3; k++) {
+          const ribbon = new THREE.Mesh(
+            new THREE.CylinderGeometry(230 + k * 24, 230 + k * 24, 38, 48, 1, true, k * 1.1, Math.PI * 1.15),
+            new THREE.MeshBasicMaterial({
+              color: colors[k],
+              transparent: true,
+              opacity: 0.22,
+              side: THREE.DoubleSide,
+              fog: false,
+            })
+          );
+          ribbon.position.y = 95 + k * 12;
+          parentGroup.add(ribbon);
+          auroraRibbons.push(ribbon);
+        }
+      }
+
+      // 4. Cordillera estilizada en DOS CAPAS (exactamente como la foto de referencia!):
+      //    - Capa lejana: agujas/picos azules altos con neblina atmosférica
+      //    - Capa media: montañas esculpidas con cumbres nevadas y vegetación navideña
+      const farMat = new THREE.MeshStandardMaterial({ color: tr.mountainFar, roughness: 0.85 });
+      const nearMat = new THREE.MeshStandardMaterial({ color: tr.mountainNear, roughness: 0.85 });
+      const capMat = new THREE.MeshStandardMaterial({ color: tr.mountainCap, roughness: 0.55 });
+      const mossMat = new THREE.MeshStandardMaterial({ color: tr.isNight ? 0x164e63 : 0x2e7d32, roughness: 0.8 });
+
+      // Agujas lejanas (distant blue spires)
+      for (let i = 0; i < 30; i++) {
+        const ang = (i / 30) * Math.PI * 2;
+        const rad = 255 + (i % 3) * 32;
+        const h = 75 + ((i * 37) % 85);
+        const w = 18 + ((i * 19) % 24);
+        const spire = new THREE.Mesh(new THREE.ConeGeometry(w, h, 5), farMat);
+        spire.position.set(Math.cos(ang) * rad, h * 0.45 - 5, Math.sin(ang) * rad);
+        spire.rotation.y = i * 0.7;
+        parentGroup.add(spire);
+      }
+
+      // Montañas cercanas esculpidas con cima de nieve blanca (estilo foto referencia + navidad)
+      for (let i = 0; i < 26; i++) {
+        const ang = (i / 26) * Math.PI * 2 + 0.12;
+        const rad = 165 + (i % 4) * 20;
+        const h = 42 + ((i * 29) % 44);
+        const rBase = 20 + ((i * 13) % 16);
+        const mx = Math.cos(ang) * rad;
+        const mz = Math.sin(ang) * rad;
+
+        const mGroup = new THREE.Group();
+        mGroup.position.set(mx, -1, mz);
+
+        const baseCone = new THREE.Mesh(new THREE.ConeGeometry(rBase, h, 6), nearMat);
+        baseCone.position.y = h * 0.5;
+        mGroup.add(baseCone);
+
+        // Cumbre nevada brillante
+        const capH = h * 0.36;
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(rBase * 0.37, capH, 6), capMat);
+        cap.position.y = h - capH * 0.5 + 0.3;
+        mGroup.add(cap);
+
+        // Hombros de roca/vegetación verde (como en la referencia)
+        const shoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(rBase * 0.48, 0), mossMat);
+        shoulder.position.set(rBase * 0.45, h * 0.18, 0);
+        shoulder.scale.set(1.2, 0.75, 1.1);
+        mGroup.add(shoulder);
+
+        parentGroup.add(mGroup);
+      }
+    }
+
+    /** Construye un árbol de Navidad 3D con esferas de colores y estrella dorada en la punta. */
+    function createChristmasTree(scale = 1.0, nightLights = false) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.44, 1.5, 8),
+        new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.85 })
+      );
+      trunk.position.y = 0.75;
+      g.add(trunk);
+
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x157347, roughness: 0.72 });
+      const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+
+      const tiers = [
+        [2.3, 3.0, 2.6],
+        [1.75, 2.5, 4.3],
+        [1.15, 2.0, 5.8],
+      ];
+      for (const [r, h, y] of tiers) {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), leafMat);
+        cone.position.y = y;
+        g.add(cone);
+        // Toque de nieve en cada capa
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.52, h * 0.45, 8), snowMat);
+        cap.position.y = y + h * 0.28;
+        g.add(cap);
+      }
+
+      // Estrella dorada luminosa en la cima
+      const star = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.45, 0),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xfacc15, emissiveIntensity: nightLights ? 1.4 : 0.7 })
+      );
+      star.position.y = 7.15;
+      g.add(star);
+
+      // Esferas navideñas brillantes alrededor del pino
+      const ornColors = [0xef4444, 0xfacc15, 0x38bdf8, 0xf472b6];
+      const ornGeo = new THREE.SphereGeometry(0.22, 8, 8);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const level = i % 2 === 0 ? 2.6 : 4.2;
+        const rad = i % 2 === 0 ? 1.75 : 1.25;
+        const c = ornColors[i % ornColors.length];
+        const orb = new THREE.Mesh(
+          ornGeo,
+          new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: nightLights ? 1.1 : 0.35 })
+        );
+        orb.position.set(Math.cos(a) * rad, level, Math.sin(a) * rad);
+        g.add(orb);
+      }
+
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    /** Construye un bastón de caramelo navideño gigante rojo/blanco. */
+    function createCandyCane(scale = 1.0) {
+      const g = new THREE.Group();
+      const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+      const red = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 });
+      for (let i = 0; i < 6; i++) {
+        const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.9, 10), i % 2 === 0 ? red : white);
+        seg.position.y = 0.45 + i * 0.9;
+        g.add(seg);
+      }
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.32, 8, 12, Math.PI), red);
+      hook.position.set(0.85, 5.4, 0);
+      g.add(hook);
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    /** Construye un muñeco de nieve simpático con bufanda roja y sombrero. */
+    function createSnowman(scale = 1.0) {
+      const g = new THREE.Group();
+      const snow = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+      const b1 = new THREE.Mesh(new THREE.SphereGeometry(1.15, 12, 10), snow); b1.position.y = 1.0;
+      const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.82, 12, 10), snow); b2.position.y = 2.5;
+      const b3 = new THREE.Mesh(new THREE.SphereGeometry(0.56, 12, 10), snow); b3.position.y = 3.6;
+      const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.16, 8, 14), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+      scarf.rotation.x = Math.PI / 2; scarf.position.y = 3.15;
+      const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.72, 12), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      hat.position.y = 4.35;
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+      nose.rotation.x = Math.PI / 2; nose.position.set(0, 3.6, 0.62);
+      g.add(b1, b2, b3, scarf, hat, nose);
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    /** Construye una cabaña alpina navideña con techo nevado y ventanas cálidas iluminadas. */
+    function createChristmasCabin(scale = 1.0) {
+      const g = new THREE.Group();
+      const walls = new THREE.Mesh(
+        new THREE.BoxGeometry(4.4, 3.0, 3.6),
+        new THREE.MeshStandardMaterial({ color: 0x7c4a2d, roughness: 0.85 })
+      );
+      walls.position.y = 1.5;
+      const roof = new THREE.Mesh(
+        new THREE.ConeGeometry(3.7, 2.3, 4),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
+      );
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = 4.05;
+      const winMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.1 });
+      const win1 = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 0.15), winMat);
+      win1.position.set(-1.1, 1.7, 1.82);
+      const win2 = win1.clone();
+      win2.position.x = 1.1;
+      g.add(walls, roof, win1, win2);
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    /** Construye un regalo navideño envuelto (para obstáculos temáticos o decoración). */
+    function createGiftBox(size = 1.65, boxColor = 0xdc2626, ribbonColor = 0xfacc15) {
+      const g = new THREE.Group();
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(size, size * 0.88, size),
+        new THREE.MeshStandardMaterial({ color: boxColor, roughness: 0.35 })
+      );
+      box.position.y = size * 0.44;
+      const ribMat = new THREE.MeshStandardMaterial({ color: ribbonColor, emissive: ribbonColor, emissiveIntensity: 0.25 });
+      const r1 = new THREE.Mesh(new THREE.BoxGeometry(size + 0.08, size * 0.92, size * 0.22), ribMat);
+      r1.position.y = size * 0.45;
+      const r2 = new THREE.Mesh(new THREE.BoxGeometry(size * 0.22, size * 0.92, size + 0.08), ribMat);
+      r2.position.y = size * 0.45;
+      g.add(box, r1, r2);
+      return g;
+    }
+
+    function rebuildTrack(tr) {
+      scene.remove(trackGroup);
+      trackGroup = new THREE.Group();
+      scene.add(trackGroup);
+
+      scene.fog = new THREE.Fog(tr.fogColor, 85, 340);
+      hemi.intensity = tr.isNight ? 0.85 : 1.3;
+      sun.intensity = tr.isNight ? 1.1 : 2.3;
+
+      // Fondo estilizado navideño (Sky Dome + Nubes + Montañas en capas + Aurora)
+      buildFestiveBackdrop(tr, trackGroup);
+
+      // Suelo nevado amplio
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(700, 700),
+        new THREE.MeshStandardMaterial({ color: tr.groundColor, roughness: 0.88 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -0.35;
+      trackGroup.add(floor);
+
+      // Cinta 3D de la pista + bordillos navideños + pilares de puente
+      const segs = 220;
+      const roadW = 5.4;
+      const curbW = 6.35;
+      const roadVerts = [], curbAVerts = [], curbBVerts = [], dashVerts = [];
+
+      for (let i = 0; i < segs; i++) {
+        const f0 = trackFrame(i / segs, tr);
+        const f1 = trackFrame(((i + 1) % segs) / segs, tr);
+        const pushQuad = (arr, a, b, c, d) => {
+          arr.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+          arr.push(a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z);
+        };
+
+        const r0L = f0.pos.clone().addScaledVector(f0.right, -roadW);
+        const r0R = f0.pos.clone().addScaledVector(f0.right, roadW);
+        const r1L = f1.pos.clone().addScaledVector(f1.right, -roadW);
+        const r1R = f1.pos.clone().addScaledVector(f1.right, roadW);
+        pushQuad(roadVerts, r0L, r0R, r1R, r1L);
+
+        const targetCurb = (i % 2 === 0) ? curbAVerts : curbBVerts;
+        const c0L = f0.pos.clone().addScaledVector(f0.right, -curbW);
+        const c1L = f1.pos.clone().addScaledVector(f1.right, -curbW);
+        const c0R = f0.pos.clone().addScaledVector(f0.right, curbW);
+        const c1R = f1.pos.clone().addScaledVector(f1.right, curbW);
+        pushQuad(targetCurb, c0L, r0L, r1L, c1L);
+        pushQuad(targetCurb, r0R, c0R, c1R, r1R);
+
+        if (i % 2 === 0) {
+          const d0L = f0.pos.clone().addScaledVector(f0.right, -0.22); d0L.y += 0.03;
+          const d0R = f0.pos.clone().addScaledVector(f0.right, 0.22);  d0R.y += 0.03;
+          const d1L = f1.pos.clone().addScaledVector(f1.right, -0.22); d1L.y += 0.03;
+          const d1R = f1.pos.clone().addScaledVector(f1.right, 0.22);  d1R.y += 0.03;
+          pushQuad(dashVerts, d0L, d0R, d1R, d1L);
+        }
+
+        if (i % 10 === 0 && f0.pos.y > 4.8) {
+          const hPillar = f0.pos.y + 0.35;
+          const pil = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.65, 0.85, hPillar, 10),
+            new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 })
+          );
+          pil.position.set(f0.pos.x, hPillar / 2 - 0.35, f0.pos.z);
+          trackGroup.add(pil);
+        }
+      }
+
+      const addMeshFromVerts = (verts, color, roughness) => {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+        g.computeVertexNormals();
+        trackGroup.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness, side: THREE.DoubleSide })));
+      };
+      addMeshFromVerts(roadVerts, tr.roadColor, 0.35);
+      addMeshFromVerts(curbAVerts, tr.curbA, 0.45);
+      addMeshFromVerts(curbBVerts, tr.curbB, 0.45);
+      addMeshFromVerts(dashVerts, 0xffffff, 0.2);
+
+      // Arco de meta navideño alto (9.5m para cámara libre + guirnalda con luces)
+      const start = trackFrame(0, tr);
+      const archGroup = new THREE.Group();
+      archGroup.position.copy(start.pos);
+      archGroup.lookAt(start.pos.clone().add(start.fwd));
+      for (const sx of [-6.8, 6.8]) {
+        const pil = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.45, 0.45, 9.6, 16),
+          new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 })
+        );
+        pil.position.set(sx, 4.8, 0);
+        archGroup.add(pil);
+      }
+      const topBar = new THREE.Mesh(
+        new THREE.BoxGeometry(14.5, 1.3, 0.8),
+        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.45 })
+      );
+      topBar.position.set(0, 9.3, 0);
+      archGroup.add(topBar);
+      // Luces navideñas sobre el arco de meta
+      const bulbColors = [0xfacc15, 0xef4444, 0x38bdf8, 0x4ade80];
+      for (let b = -6; b <= 6; b++) {
+        const c = bulbColors[Math.abs(b) % bulbColors.length];
+        const bulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.28, 8, 8),
+          new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.2 })
+        );
+        bulb.position.set(b * 1.05, 8.6, 0.45);
+        archGroup.add(bulb);
+      }
+      for (let c = -5; c < 5; c++) {
+        const tile = new THREE.Mesh(
+          new THREE.BoxGeometry(1.08, 0.06, 1.3),
+          new THREE.MeshStandardMaterial({ color: (c % 2 === 0) ? 0xffffff : 0x111827 })
+        );
+        tile.position.set((c + 0.5) * 1.08, 0.04, 0);
+        archGroup.add(tile);
+      }
+      trackGroup.add(archGroup);
+
+      // Complicaciones proporcionales (Rampas, Baches y Obstáculos navideños)
+      itemBoxes = [];
+      clearDynamicPowerEntities();
+
+      // Filas de 4 cubos de poder "?" arcoíris distribuidas a lo largo de la pista (como en Mario Kart)
+      const boxRowUs = [0.08, 0.43, 0.74];
+      const boxLanes = [-3.3, -1.1, 1.1, 3.3];
+      const shadowGeo = new THREE.CircleGeometry(0.95, 14);
+      const shadowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+
+      for (const rowU of boxRowUs) {
+        const f = trackFrame(rowU, tr);
+        for (const lane of boxLanes) {
+          const basePos = f.pos.clone().addScaledVector(f.right, lane);
+          const cube = new THREE.Mesh(ITEM_BOX_GEO, ITEM_BOX_MAT);
+          cube.position.copy(basePos).add(new THREE.Vector3(0, 1.55, 0));
+          cube.rotation.set(0.55, 0.4, 0.35);
+          trackGroup.add(cube);
+
+          const pad = new THREE.Mesh(shadowGeo, shadowMat);
+          pad.rotation.x = -Math.PI / 2;
+          pad.position.copy(basePos).add(new THREE.Vector3(0, 0.06, 0));
+          trackGroup.add(pad);
+
+          itemBoxes.push({
+            u: rowU,
+            lane,
+            baseY: basePos.y + 1.55,
+            mesh: cube,
+            pad,
+            respawnTimer: 0,
+            phase: rowU * 10 + lane,
+          });
+        }
+      }
+
+      for (const hz of tr.hazards) {
+        const f = trackFrame(hz.u, tr);
+        const hGroup = new THREE.Group();
+        const basePos = f.pos.clone().addScaledVector(f.right, hz.lane);
+        hGroup.position.copy(basePos);
+        hGroup.lookAt(basePos.clone().add(f.fwd));
+
+        if (hz.type === 'jump') {
+          const ramp = new THREE.Mesh(
+            new THREE.BoxGeometry(hz.width, 0.35, 5.2),
+            new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.35, roughness: 0.3 })
+          );
+          ramp.rotation.x = -0.22;
+          ramp.position.set(0, 0.42, 0);
+          const chevron = new THREE.Mesh(
+            new THREE.BoxGeometry(hz.width * 0.65, 0.08, 2.8),
+            new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.75 })
+          );
+          chevron.rotation.x = -0.22;
+          chevron.position.set(0, 0.60, 0.1);
+          hGroup.add(ramp, chevron);
+        } else if (hz.type === 'bump') {
+          const hole = new THREE.Mesh(
+            new THREE.CylinderGeometry(hz.width * 0.52, hz.width * 0.58, 0.12, 12),
+            new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.95 })
+          );
+          hole.scale.set(1.0, 1.0, 1.35);
+          hole.position.y = 0.05;
+          const rim = new THREE.Mesh(
+            new THREE.TorusGeometry(hz.width * 0.54, 0.12, 8, 16),
+            new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 })
+          );
+          rim.rotation.x = Math.PI / 2;
+          rim.scale.set(1.0, 1.35, 1.0);
+          rim.position.y = 0.08;
+          hGroup.add(hole, rim);
+        } else if (hz.type === 'obstacle') {
+          if (tr.themeKey === 'volcano_christmas') {
+            const rock = new THREE.Mesh(
+              new THREE.DodecahedronGeometry(1.1, 0),
+              new THREE.MeshStandardMaterial({ color: 0x451a03, emissive: 0xea580c, emissiveIntensity: 0.55, roughness: 0.8 })
+            );
+            rock.position.y = 0.95;
+            hGroup.add(rock);
+          } else if (tr.themeKey === 'crystal_christmas') {
+            const crys = new THREE.Mesh(
+              new THREE.OctahedronGeometry(1.15, 0),
+              new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.15 })
+            );
+            crys.scale.set(0.9, 1.35, 0.9);
+            crys.position.y = 1.1;
+            hGroup.add(crys);
+          } else {
+            // Regalo navideño gigante en pista (rojo/oro o verde/blanco)
+            const isAlt = Math.round(hz.u * 10) % 2 === 0;
+            hGroup.add(createGiftBox(1.7, isAlt ? 0xdc2626 : 0x16a34a, 0xfacc15));
+          }
+        }
+        trackGroup.add(hGroup);
+      }
+
+      // Decoración lateral navideña ESPECÍFICA POR PISTA con chequeo estricto de holgura
+      for (let i = 0; i < segs; i += 7) {
+        const f = trackFrame(i / segs, tr);
+        for (const side of [-1, 1]) {
+          const offset = 14.5 + ((i * 11) % 7) * 1.5;
+          const p = f.pos.clone().addScaledVector(f.right, side * offset);
+          if (!isClearOfTrack(p.x, p.z, tr, 12.2)) continue;
+
+          let prop;
+          const variant = (i + (side > 0 ? 1 : 0)) % 4;
+
+          if (tr.themeKey === 'alpine_christmas') {
+            prop = variant === 0 ? createCandyCane(1.1)
+                 : variant === 1 ? createChristmasCabin(0.95)
+                 : createChristmasTree(1.0 + (i % 3) * 0.18, false);
+          } else if (tr.themeKey === 'village_christmas') {
+            prop = variant === 0 ? createSnowman(1.05)
+                 : variant === 1 ? createChristmasCabin(1.0)
+                 : createChristmasTree(1.05, true);
+          } else if (tr.themeKey === 'volcano_christmas') {
+            if (variant === 0) {
+              prop = createChristmasTree(1.0, true);
+            } else {
+              const g = new THREE.Group();
+              const cone = new THREE.Mesh(
+                new THREE.ConeGeometry(2.6, 5.8, 6),
+                new THREE.MeshStandardMaterial({ color: 0x3b2328, roughness: 0.9 })
+              );
+              cone.position.y = 2.9;
+              const cap = new THREE.Mesh(
+                new THREE.ConeGeometry(0.95, 1.5, 6),
+                new THREE.MeshStandardMaterial({ color: 0xff6d00, emissive: 0xff6d00, emissiveIntensity: 0.9 })
+              );
+              cap.position.y = 5.5;
+              g.add(cone, cap);
+              prop = g;
+            }
+          } else if (tr.themeKey === 'crystal_christmas') {
+            if (variant === 0) {
+              prop = createChristmasTree(1.0, true);
+            } else if (variant === 1) {
+              prop = createGiftBox(2.2, 0x0284c7, 0xffffff);
+            } else {
+              const shard = new THREE.Mesh(
+                new THREE.OctahedronGeometry(2.2, 0),
+                new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.45, roughness: 0.15 })
+              );
+              shard.scale.set(0.68, 2.5, 0.68);
+              shard.position.y = 3.2;
+              prop = shard;
+            }
+          } else {
+            // northpole_night
+            prop = variant === 0 ? createCandyCane(1.25)
+                 : variant === 1 ? createSnowman(1.1)
+                 : createChristmasTree(1.2, true);
+          }
+
+          prop.position.set(p.x, 0, p.z);
+          prop.rotation.y = (i * 0.9) % (Math.PI * 2);
+          trackGroup.add(prop);
+        }
+      }
+
+      renderMinimapBase(tr);
+    }
+
+    function renderMinimapBase(tr) {
+      const svg = document.getElementById('minimap-svg');
+      const { d, project } = buildTrackSvgPath(tr, 120, 96, 10);
+      minimapProjector = project;
+      const startPt = project(tr.curve.getPointAt(0));
+      svg.innerHTML = `
+        <path d="${d}" fill="none" stroke="#475569" stroke-width="5" stroke-linejoin="round"/>
+        <path d="${d}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="${startPt[0].toFixed(1)}" cy="${startPt[1].toFixed(1)}" r="3.4" fill="#fbbf24"/>
+        <g id="minimap-dots"></g>
+      `;
+    }
+
+    // --- Cargar los 6 modelos GLB reales de Blender ---
+    const loader = new GLTFLoader();
+    const racerActors = [];
+    let loadedCount = 0;
+
+    async function loadAllBlenderModels() {
+      for (const cfg of RACERS) {
+        const gltf = await loader.loadAsync(cfg.glb);
+        const container = new THREE.Group();
+        const model = gltf.scene;
+        model.rotation.y = Math.PI;
+        model.scale.setScalar(1.15);
+        container.add(model);
+        scene.add(container);
+
+        const starRing = new THREE.Mesh(
+          new THREE.TorusGeometry(1.55, 0.14, 10, 24),
+          new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.85 })
+        );
+        starRing.rotation.x = Math.PI / 2;
+        starRing.position.y = 0.75;
+        starRing.visible = false;
+        container.add(starRing);
+
+        racerActors.push({
+          cfg,
+          container,
+          model,
+          starRing,
+          u: cfg.phase,
+          lane: cfg.lane,
+          speedMps: cfg.baseMps,
+          jumpY: 0,
+          velY: 0,
+          bumpShake: 0,
+          invulnTimer: 0,
+          boostTimer: 0,
+          starTimer: 0,
+          spinTimer: 0,
+          freezeTimer: 0,
+          laps: 0,
+          lapStartPerf: performance.now(),
+          bestLapMs: null,
+          finishTimeMs: null,
+        });
+
+        loadedCount++;
+        document.getElementById('loading-progress').textContent = `${loadedCount} / ${RACERS.length} (${cfg.name})`;
+      }
+      document.getElementById('loading-banner').style.display = 'none';
+    }
+
+    function resetRacersToGrid() {
+      const now = performance.now();
+      racerActors.forEach((a, idx) => {
+        const isPlayer = a.cfg.id === selectedRacerId;
+        a.u = isPlayer ? 0.992 : (0.993 + idx * 0.002) % 1;
+        a.lane = isPlayer ? 0.0 : a.cfg.lane;
+        a.speedMps = 0;
+        a.jumpY = 0;
+        a.velY = 0;
+        a.bumpShake = 0;
+        a.invulnTimer = 0;
+        a.boostTimer = 0;
+        a.starTimer = 0;
+        a.spinTimer = 0;
+        a.freezeTimer = 0;
+        if (a.starRing) a.starRing.visible = false;
+        a.model.scale.setScalar(1.15);
+        a.laps = 0;
+        a.lapStartPerf = now;
+        a.bestLapMs = null;
+        a.finishTimeMs = null;
+      });
+      clearDynamicPowerEntities();
+    }
+
+    // --- Menú de Inicio ---
+    function buildStartMenu() {
+      const rContainer = document.getElementById('menu-racer-cards');
+      rContainer.innerHTML = '';
+      RACERS.forEach(r => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `racer-card ${r.id === selectedRacerId ? 'selected' : ''}`;
+        card.innerHTML = `
+          <div class="racer-card-top">
+            <span class="racer-swatch" style="background:${r.color}"></span>
+            <span>${r.name}</span>
+          </div>
+          <div class="racer-meta">${r.headgear}</div>
+          <div class="stat-bars">
+            <span class="stat-pill">Vel ${r.vel}</span>
+            <span class="stat-pill">Man ${r.man}</span>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          selectedRacerId = r.id;
+          buildStartMenu();
+        });
+        rContainer.appendChild(card);
+      });
+
+      const tContainer = document.getElementById('menu-track-cards');
+      tContainer.innerHTML = '';
+      TRACKS.forEach(t => {
+        const { d } = buildTrackSvgPath(t, 70, 46, 6);
+        const jumps = t.hazards.filter(h => h.type === 'jump').length;
+        const bumps = t.hazards.filter(h => h.type === 'bump').length;
+        const obs = t.hazards.filter(h => h.type === 'obstacle').length;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `track-card ${t.id === selectedTrack.id ? 'selected' : ''}`;
+        card.innerHTML = `
+          <div class="track-svg-box">
+            <svg width="70" height="46" viewBox="0 0 70 46">
+              <path d="${d}" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="track-name">
+              <span>${t.name}</span>
+              <span class="badge badge-warn">${t.difficulty}</span>
+            </div>
+            <div class="track-desc">${t.shapeLabel}</div>
+            <div class="track-hazards">🟨 ${jumps} saltos • ⬛ ${bumps} baches • 🎁 ${obs} obstáculos</div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          selectedTrack = t;
+          rebuildTrack(selectedTrack);
+          renderLeaderboard();
+          buildStartMenu();
+        });
+        tContainer.appendChild(card);
+      });
+
+      const chosenRacer = RACERS.find(r => r.id === selectedRacerId);
+      document.getElementById('menu-selection-summary').textContent =
+        `Listo: ${chosenRacer.name} en ${selectedTrack.name} • Meta: ${TOTAL_LAPS} vueltas`;
+    }
+
+    function openStartMenu() {
+      gameState = 'menu';
+      document.getElementById('finish-modal').style.display = 'none';
+      document.getElementById('start-menu').style.display = 'flex';
+      buildStartMenu();
+    }
+
+    function startRaceWithCountdown() {
+      document.getElementById('start-menu').style.display = 'none';
+      document.getElementById('finish-modal').style.display = 'none';
+      rebuildTrack(selectedTrack);
+      resetRacersToGrid();
+      gameState = 'countdown';
+
+      const ov = document.getElementById('countdown-overlay');
+      ov.style.display = 'flex';
+      const steps = ['3', '2', '1', '¡YA!'];
+      let i = 0;
+      ov.textContent = steps[0];
+
+      const iv = setInterval(() => {
+        i++;
+        if (i < steps.length) {
+          ov.textContent = steps[i];
+          if (i === steps.length - 1) {
+            gameState = 'racing';
+            raceStartPerf = performance.now();
+            lapStartPerf = raceStartPerf;
+            racerActors.forEach(a => { a.lapStartPerf = raceStartPerf; });
+            setLog(`🎄 ¡Carrera de 3 vueltas iniciada en ${selectedTrack.name}!`);
+          }
+        } else {
+          ov.style.display = 'none';
+          clearInterval(iv);
+        }
+      }, 650);
+    }
+
+    /** Muestra la tabla de posiciones final de TODOS los 6 competidores al terminar la vuelta 3. */
+    function finishRaceAndShowStandings(nowPerf) {
+      gameState = 'finished';
+      const totalElapsed = nowPerf - raceStartPerf;
+
+      // Ordenar los 6 competidores: quienes terminaron las 3 vueltas primero por menor tiempo total,
+      // luego quienes aún iban en pista por mayor progreso (vueltas + u).
+      const standings = [...racerActors].sort((a, b) => {
+        if (a.finishTimeMs !== null && b.finishTimeMs !== null) {
+          return a.finishTimeMs - b.finishTimeMs;
+        }
+        if (a.finishTimeMs !== null) return -1;
+        if (b.finishTimeMs !== null) return 1;
+        return (b.laps + b.u) - (a.laps + a.u);
+      });
+
+      document.getElementById('finish-track-subtitle').textContent =
+        `${selectedTrack.name} • ${TOTAL_LAPS} vueltas completadas • Puntos estilo F1`;
+
+      const table = document.getElementById('finish-standings-table');
+      table.innerHTML = `
+        <div class="finish-row header-row">
+          <div>Pos</div>
+          <div>Piloto</div>
+          <div>Mejor vuelta</div>
+          <div>Tiempo 3V</div>
+          <div style="text-align:right;">Puntos</div>
+        </div>
+      `;
+
+      standings.forEach((actor, idx) => {
+        const isPlayer = actor.cfg.id === selectedRacerId;
+        const pts = F1_POINTS[idx] || 0;
+        const prog = Math.max(0.2, actor.laps + actor.u);
+        const estTotalMs = actor.finishTimeMs ?? Math.round((totalElapsed / prog) * TOTAL_LAPS);
+        const bestMs = actor.bestLapMs ?? Math.round(estTotalMs / TOTAL_LAPS);
+
+        const row = document.createElement('div');
+        row.className = `finish-row ${isPlayer ? 'is-player' : ''}`;
+        row.innerHTML = `
+          <div style="font-weight:900;font-size:15px;">${MEDALS[idx]}</div>
+          <div class="lb-left">
+            <span class="dot" style="background:${actor.cfg.color};width:12px;height:12px;"></span>
+            <strong>${actor.cfg.name}${isPlayer ? ' (Tú)' : ''}</strong>
+          </div>
+          <div style="font-variant-numeric:tabular-nums;color:#cbd5e1;">${fmtMs(bestMs)}</div>
+          <div style="font-variant-numeric:tabular-nums;color:#94a3b8;">${fmtMs(estTotalMs)}</div>
+          <div class="pts" style="text-align:right;">+${pts} pts</div>
+        `;
+        table.appendChild(row);
+      });
+
+      document.getElementById('finish-modal').style.display = 'flex';
+      setLog(`🏆 ¡Terminaste las 3 vueltas en ${selectedTrack.name}! Revisa la tabla final y sincroniza con el backend.`);
+    }
+
+    // --- Controles Joystick + Teclado ---
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
+    let joyDragging = false;
+
+    function updateJoystick(clientX, clientY) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.34;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joy.x = dx / maxR;
+      joy.y = -dy / maxR;
+      if (autopilot && (Math.abs(joy.x) > 0.1 || Math.abs(joy.y) > 0.1)) {
+        autopilot = false;
+        document.getElementById('btn-autopilot').textContent = '🤖 Piloto Auto: OFF';
+      }
+    }
+
+    joyZone.addEventListener('pointerdown', (e) => {
+      joyDragging = true;
+      joyZone.setPointerCapture(e.pointerId);
+      updateJoystick(e.clientX, e.clientY);
+    });
+    joyZone.addEventListener('pointermove', (e) => { if (joyDragging) updateJoystick(e.clientX, e.clientY); });
+    const resetJoy = () => { joyDragging = false; joy = { x: 0, y: 0 }; joyKnob.style.transform = 'translate(0px, 0px)'; };
+    joyZone.addEventListener('pointerup', resetJoy);
+    joyZone.addEventListener('pointercancel', resetJoy);
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS'].includes(e.code)) {
+        autopilot = false;
+        document.getElementById('btn-autopilot').textContent = '🤖 Piloto Auto: OFF';
+      }
+      if ((e.code === 'Space' || e.code === 'KeyE') && gameState === 'racing') {
+        e.preventDefault();
+        usePlayerPowerUp();
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    // --- Offline-First & Leaderboard ---
+    function recordLapLocal(lapMs, driverOverride = null) {
+      const racer = driverOverride || RACERS.find(r => r.id === selectedRacerId) || RACERS[0];
+      const laps = loadLocalLaps();
+      const rec = {
+        id: uuidv4(),
+        driver_id: racer.id,
+        driver_name: racer.name,
+        track_id: selectedTrack.id,
+        lap_ms: Math.round(lapMs),
+        recorded_at: new Date().toISOString(),
+        sync_status: 'pending',
+      };
+      laps.push(rec);
+      saveLocalLaps(laps);
+      renderLeaderboard();
+      setLog(`⏱️ Guardada localmente [pending]: ${racer.name} — ${fmtMs(rec.lap_ms)} (${rec.lap_ms} ms)`);
+    }
+
+    function renderLeaderboard() {
+      const laps = loadLocalLaps();
+      const pending = laps.filter(l => l.sync_status === 'pending').length;
+      document.getElementById('pending-count').textContent = pending;
+
+      const remoteByTrack = loadRemoteLb()[selectedTrack.id] || [];
+      const merged = new Map();
+      for (const e of remoteByTrack) merged.set(e.driver_id, { ...e, pending: false });
+      for (const l of laps.filter(x => x.track_id === selectedTrack.id && x.sync_status !== 'rejected')) {
+        const ex = merged.get(l.driver_id);
+        if (!ex) {
+          merged.set(l.driver_id, {
+            driver_id: l.driver_id,
+            driver_name: l.driver_name,
+            best_lap_ms: l.lap_ms,
+            pending: l.sync_status === 'pending',
+          });
+        } else {
+          if (l.lap_ms < ex.best_lap_ms) ex.best_lap_ms = l.lap_ms;
+          if (l.sync_status === 'pending') ex.pending = true;
+        }
+      }
+
+      const sorted = [...merged.values()].sort((a, b) => a.best_lap_ms - b.best_lap_ms);
+      const list = document.getElementById('leaderboard-list');
+      list.innerHTML = '';
+      if (!sorted.length) {
+        list.innerHTML = '<div style="font-size:12px;color:#94a3b8;">Sin tiempos aún en este circuito.</div>';
+        return;
+      }
+      sorted.forEach((e, idx) => {
+        const r = RACERS.find(x => x.id === e.driver_id) || { color: '#38bdf8' };
+        const pts = F1_POINTS[idx] || 0;
+        const div = document.createElement('div');
+        div.className = 'lb-item';
+        div.innerHTML = `
+          <div class="lb-left">
+            <strong>#${idx + 1}</strong>
+            <span class="dot" style="background:${r.color}"></span>
+            <span>${e.driver_name}</span>
+            ${e.pending ? '<span class="badge badge-warn">pending</span>' : ''}
+          </div>
+          <div>
+            <span style="color:#94a3b8;margin-right:8px;">${fmtMs(e.best_lap_ms)}</span>
+            <span class="pts">${pts} pts</span>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    async function syncWithBackend() {
+      if (document.getElementById('airplane-toggle').checked) {
+        setLog('✈️ Modo Avión activado: vueltas guardadas localmente como [pending].');
+        return;
+      }
+      const laps = loadLocalLaps();
+      const pending = laps.filter(l => l.sync_status === 'pending');
+      try {
+        let summaryText = 'Sin pendientes por subir.';
+        if (pending.length) {
+          const resp = await fetch(`${BACKEND_URL}/sync/batch`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ laps: pending }),
+          });
+          const data = await resp.json();
+          const byId = new Map((data.results || []).map(r => [r.id, r]));
+          for (const l of laps) {
+            const res = byId.get(l.id);
+            if (!res) continue;
+            l.sync_status = (res.status === 'created' || res.status === 'duplicate') ? 'synced' : 'rejected';
+          }
+          saveLocalLaps(laps);
+          summaryText = `Batch: ${data.accepted} nuevas, ${data.duplicates} dup, ${data.rejected} rechazadas.`;
+        }
+
+        const lbResp = await fetch(`${BACKEND_URL}/leaderboard?track_id=${encodeURIComponent(selectedTrack.id)}`);
+        const lbData = await lbResp.json();
+        const remote = loadRemoteLb();
+        remote[selectedTrack.id] = lbData.entries || [];
+        saveRemoteLb(remote);
+        renderLeaderboard();
+        setLog(`✅ Sincronizado con Rust/PostgreSQL. ${summaryText} Descargadas: ${lbData.count}.`);
+      } catch (err) {
+        setLog(`❌ Error conectando con ${BACKEND_URL}: ${err.message}`);
+      }
+    }
+
+    // Botones UI
+    document.getElementById('btn-start-race').addEventListener('click', startRaceWithCountdown);
+    document.getElementById('btn-open-menu').addEventListener('click', openStartMenu);
+    document.getElementById('btn-side-menu').addEventListener('click', openStartMenu);
+    document.getElementById('btn-finish-rematch').addEventListener('click', startRaceWithCountdown);
+    document.getElementById('btn-finish-menu').addEventListener('click', openStartMenu);
+    document.getElementById('btn-finish-sync').addEventListener('click', syncWithBackend);
+    document.getElementById('btn-lap').addEventListener('click', () => {
+      const elapsed = performance.now() - lapStartPerf;
+      lapStartPerf = performance.now();
+      recordLapLocal(elapsed);
+    });
+    document.getElementById('btn-demo-valid').addEventListener('click', () => recordLapLocal(42000 + Math.random() * 12000));
+    document.getElementById('btn-demo-invalid').addEventListener('click', () => recordLapLocal(15000));
+    document.getElementById('btn-sync').addEventListener('click', syncWithBackend);
+    document.getElementById('btn-cam').addEventListener('click', () => {
+      const modes = ['chase', 'orbit', 'overhead'];
+      const labels = { chase: 'Persecución', orbit: 'Órbita 3D', overhead: 'Aérea' };
+      cameraMode = modes[(modes.indexOf(cameraMode) + 1) % modes.length];
+      document.getElementById('btn-cam').textContent = `🎥 Cámara: ${labels[cameraMode]}`;
+    });
+    document.getElementById('btn-use-power').addEventListener('click', usePlayerPowerUp);
+    document.getElementById('item-slot-box').addEventListener('click', usePlayerPowerUp);
+    document.getElementById('btn-autopilot').addEventListener('click', () => {
+      autopilot = !autopilot;
+      document.getElementById('btn-autopilot').textContent = `🤖 Piloto Auto: ${autopilot ? 'ON' : 'OFF'}`;
+    });
+
+    /** Ejecuta el poder actualmente guardado por el jugador (igual que Mario Kart). */
+    function usePlayerPowerUp() {
+      if (gameState !== 'racing' || !playerHeldPower || rouletteTimer > 0) return;
+      const power = playerHeldPower;
+      playerHeldPower = null;
+      updatePowerHud();
+
+      const playerActor = racerActors.find(a => a.cfg.id === selectedRacerId) || racerActors[0];
+
+      if (power.id === 'turbo') {
+        playerActor.boostTimer = Math.max(playerActor.boostTimer, 3.0);
+        showToast('🍄 ¡TURBO COHETE ACTIVADO!', '#f97316');
+      } else if (power.id === 'star') {
+        playerActor.starTimer = 5.5;
+        playerActor.boostTimer = Math.max(playerActor.boostTimer, 5.5);
+        showToast('⭐ ¡ESTRELLA ARCOÍRIS! Invencible y veloz', '#fbbf24');
+      } else if (power.id === 'snowball') {
+        // Lanza una bola de nieve teledirigida que persigue al rival de adelante
+        const ball = new THREE.Mesh(
+          new THREE.SphereGeometry(0.95, 14, 14),
+          new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0284c7, emissiveIntensity: 0.9, roughness: 0.15 })
+        );
+        scene.add(ball);
+        activeProjectiles.push({
+          ownerId: playerActor.cfg.id,
+          u: (playerActor.u + 0.008) % 1,
+          lane: playerActor.lane,
+          life: 6.0,
+          mesh: ball,
+        });
+        showToast('❄️ ¡Bola de Nieve Teledirigida lanzada!', '#38bdf8');
+      } else if (power.id === 'trap') {
+        // Suelta una trampa helada / plátano detrás de tu trineo
+        const trapGroup = new THREE.Group();
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(0.85, 1.35, 6),
+          new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.5, roughness: 0.3 })
+        );
+        cone.position.y = 0.68;
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.9, 0.12, 8, 16),
+          new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.4 })
+        );
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.15;
+        trapGroup.add(cone, ring);
+        const dropU = (playerActor.u - 0.014 + 1) % 1;
+        const fr = trackFrame(dropU);
+        trapGroup.position.copy(fr.pos).addScaledVector(fr.right, playerActor.lane);
+        scene.add(trapGroup);
+        activeTraps.push({
+          ownerId: playerActor.cfg.id,
+          u: dropU,
+          lane: playerActor.lane,
+          life: 24.0,
+          mesh: trapGroup,
+        });
+        showToast('🍌 ¡Trampa soltada detrás de ti!', '#facc15');
+      } else if (power.id === 'lightning') {
+        // Rayo congelante: frena y encoge temporalmente a todos los rivales
+        const flash = document.getElementById('lightning-flash');
+        flash.style.opacity = '0.85';
+        setTimeout(() => { flash.style.opacity = '0'; }, 260);
+        racerActors.forEach(a => {
+          if (a === playerActor || a.starTimer > 0) return;
+          a.freezeTimer = 3.5;
+          a.spinTimer = 1.0;
+          a.speedMps *= 0.45;
+        });
+        cameraShake = 0.55;
+        showToast('⚡ ¡RAYO CONGELANTE! Todos los rivales frenados', '#a855f7');
+      }
+    }
+
+    function handleItemBoxesAndPowers(now, dt, playerActor) {
+      // 1. Girar/flotar los cubos "?" y verificar si algún competidor los recoge
+      for (const box of itemBoxes) {
+        if (box.respawnTimer > 0) {
+          box.respawnTimer = Math.max(0, box.respawnTimer - dt);
+          const visible = box.respawnTimer === 0;
+          box.mesh.visible = visible;
+          box.pad.visible = visible;
+          continue;
+        }
+        box.mesh.rotation.y += dt * 2.2;
+        box.mesh.rotation.x += dt * 0.9;
+        box.mesh.position.y = box.baseY + Math.sin(now * 0.004 + box.phase) * 0.25;
+
+        for (const actor of racerActors) {
+          let du = Math.abs(actor.u - box.u);
+          if (du > 0.5) du = 1.0 - du;
+          if (du * selectedTrack.lengthMeters < 2.2 && Math.abs(actor.lane - box.lane) < 1.35) {
+            box.respawnTimer = 5.0;
+            box.mesh.visible = false;
+            box.pad.visible = false;
+
+            if (actor === playerActor) {
+              if (!playerHeldPower && rouletteTimer <= 0) {
+                // Elegir poder ponderado según posición (si vas atrás salen más estrellas/rayos/turbos!)
+                roulettePendingPower = POWER_UPS[Math.floor(Math.random() * POWER_UPS.length)];
+                rouletteTimer = 1.05;
+                updatePowerHud();
+                showToast('❓ ¡Cubo de poder recogido!', '#38bdf8');
+              }
+            } else {
+              // Rivales IA reciben un breve turbo ocasional para mantener emoción
+              if (Math.random() < 0.45) actor.boostTimer = Math.max(actor.boostTimer, 1.5);
+            }
+            break;
+          }
+        }
+      }
+
+      // 2. Animación de ruleta del slot de poder
+      if (rouletteTimer > 0) {
+        rouletteTimer = Math.max(0, rouletteTimer - dt);
+        const slotEl = document.getElementById('item-slot-box');
+        const idx = Math.floor(now / 85) % POWER_UPS.length;
+        slotEl.textContent = POWER_UPS[idx].icon;
+        if (rouletteTimer === 0 && roulettePendingPower) {
+          playerHeldPower = roulettePendingPower;
+          roulettePendingPower = null;
+          updatePowerHud();
+          showToast(`${playerHeldPower.icon} ¡Obtuviste: ${playerHeldPower.name}!`, playerHeldPower.color);
+        }
+      }
+
+      // 3. Mover bolas de nieve teledirigidas (Red Shell) y detectar impacto
+      for (let i = activeProjectiles.length - 1; i >= 0; i--) {
+        const proj = activeProjectiles[i];
+        proj.life -= dt;
+        const duStep = (68.0 * dt) / (selectedTrack.lengthMeters * 2.2);
+        proj.u = (proj.u + duStep) % 1;
+
+        // Buscar al rival más cercano por delante
+        let target = null;
+        let bestForward = 1.0;
+        for (const a of racerActors) {
+          if (a.cfg.id === proj.ownerId) continue;
+          const fwdDist = (a.u - proj.u + 1) % 1;
+          if (fwdDist < bestForward && fwdDist < 0.25) {
+            bestForward = fwdDist;
+            target = a;
+          }
+        }
+        if (target) {
+          proj.lane += (target.lane - proj.lane) * dt * 6.5;
+        }
+
+        const fr = trackFrame(proj.u);
+        proj.mesh.position.copy(fr.pos).addScaledVector(fr.right, proj.lane);
+        proj.mesh.position.y += 1.05;
+        proj.mesh.rotation.x += dt * 10;
+
+        let hit = false;
+        for (const a of racerActors) {
+          if (a.cfg.id === proj.ownerId) continue;
+          let du = Math.abs(a.u - proj.u);
+          if (du > 0.5) du = 1.0 - du;
+          if (du * selectedTrack.lengthMeters < 2.6 && Math.abs(a.lane - proj.lane) < 1.6) {
+            if (a.starTimer <= 0) {
+              a.spinTimer = 1.4;
+              a.speedMps *= 0.35;
+              showToast(`❄️ ¡Impacto directo a ${a.cfg.name}!`, '#38bdf8');
+            }
+            hit = true;
+            break;
+          }
+        }
+
+        if (hit || proj.life <= 0) {
+          scene.remove(proj.mesh);
+          activeProjectiles.splice(i, 1);
+        }
+      }
+
+      // 4. Trampas heladas / plátanos en pista
+      for (let i = activeTraps.length - 1; i >= 0; i--) {
+        const trp = activeTraps[i];
+        trp.life -= dt;
+        trp.mesh.rotation.y += dt * 2.0;
+
+        let triggered = false;
+        for (const a of racerActors) {
+          if (a.cfg.id === trp.ownerId && trp.life > 22.0) continue;
+          let du = Math.abs(a.u - trp.u);
+          if (du > 0.5) du = 1.0 - du;
+          if (du * selectedTrack.lengthMeters < 2.1 && Math.abs(a.lane - trp.lane) < 1.35) {
+            if (a.starTimer <= 0) {
+              a.spinTimer = 1.3;
+              a.speedMps *= 0.4;
+              if (a === playerActor) {
+                cameraShake = 0.55;
+                showToast('🍌 ¡Pisaste una trampa!', '#facc15');
+              } else {
+                showToast(`🍌 ¡${a.cfg.name} cayó en tu trampa!`, '#facc15');
+              }
+            }
+            triggered = true;
+            break;
+          }
+        }
+        if (triggered || trp.life <= 0) {
+          scene.remove(trp.mesh);
+          activeTraps.splice(i, 1);
+        }
+      }
+
+      // 5. Colisión con Estrella Arcoíris: empuja a rivales al pasarles cerca
+      if (playerActor.starTimer > 0) {
+        for (const a of racerActors) {
+          if (a === playerActor || a.spinTimer > 0) continue;
+          let du = Math.abs(a.u - playerActor.u);
+          if (du > 0.5) du = 1.0 - du;
+          if (du * selectedTrack.lengthMeters < 3.0 && Math.abs(a.lane - playerActor.lane) < 1.9) {
+            a.spinTimer = 1.2;
+            a.speedMps *= 0.45;
+            showToast(`⭐ ¡Mandaste a girar a ${a.cfg.name}!`, '#fbbf24');
+          }
+        }
+      }
+    }
+
+    function handleHazards(actor, isPlayer) {
+      if (actor.invulnTimer > 0 || actor.starTimer > 0) return;
+      for (const hz of selectedTrack.hazards) {
+        let du = Math.abs(actor.u - hz.u);
+        if (du > 0.5) du = 1.0 - du;
+        const distLong = du * selectedTrack.lengthMeters;
+        const distLat = Math.abs(actor.lane - hz.lane);
+
+        if (distLong < 2.6 && distLat < hz.width * 0.58) {
+          if (hz.type === 'jump' && actor.jumpY <= 0.15) {
+            actor.velY = 12.2;
+            actor.boostTimer = 1.3;
+            actor.invulnTimer = 0.7;
+            if (isPlayer) showToast('🚀 ¡SALTO TURBO!', '#facc15');
+          } else if (hz.type === 'bump' && actor.jumpY <= 0.25) {
+            actor.speedMps *= 0.72;
+            actor.bumpShake = 0.55;
+            actor.invulnTimer = 0.9;
+            if (isPlayer) { cameraShake = 0.45; showToast('⚠️ ¡Bache! Pierdes impulso', '#f97316'); }
+          } else if (hz.type === 'obstacle' && actor.jumpY < 1.2) {
+            actor.speedMps *= 0.42;
+            actor.lane = THREE.MathUtils.clamp(actor.lane + (actor.lane >= hz.lane ? 1.5 : -1.5), -4.4, 4.4);
+            actor.invulnTimer = 1.25;
+            if (isPlayer) { cameraShake = 0.75; showToast('🎁 ¡Choque con obstáculo!', '#ef4444'); }
+          }
+        }
+      }
+    }
+
+    // --- Bucle de Animación 3D a 60 FPS ---
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Animar nieve, nubes esponjosas y auroras
+      const posArr = snowGeo.attributes.position.array;
+      for (let i = 0; i < snowCount; i++) {
+        posArr[i * 3 + 1] -= dt * 8.0;
+        if (posArr[i * 3 + 1] < 0) posArr[i * 3 + 1] = 70;
+      }
+      snowGeo.attributes.position.needsUpdate = true;
+      skyCloudsGroup.rotation.y += dt * 0.008;
+      auroraRibbons.forEach((rb, k) => {
+        rb.rotation.y += dt * (0.025 + k * 0.01);
+        rb.material.opacity = 0.16 + Math.sin(now * 0.0012 + k) * 0.07;
+      });
+      cameraShake = Math.max(0, cameraShake - dt * 1.8);
+
+      if (racerActors.length) {
+        const playerActor = racerActors.find(a => a.cfg.id === selectedRacerId) || racerActors[0];
+
+        if (gameState === 'menu') {
+          const fr = trackFrame(0.0);
+          playerActor.container.position.copy(fr.pos).add(new THREE.Vector3(0, 0.15, 0));
+          playerActor.container.rotation.set(0, now * 0.0008, 0);
+          playerActor.model.rotation.z = 0;
+          racerActors.forEach((a, i) => {
+            if (a === playerActor) return;
+            const f2 = trackFrame((0.02 + i * 0.014) % 1);
+            a.container.position.copy(f2.pos).addScaledVector(f2.right, a.cfg.lane);
+            a.container.lookAt(a.container.position.clone().add(f2.fwd));
+          });
+          const ang = now * 0.00035;
+          camera.position.set(fr.pos.x + Math.cos(ang) * 10.5, fr.pos.y + 4.2, fr.pos.z + Math.sin(ang) * 10.5);
+          camera.lookAt(fr.pos.clone().add(new THREE.Vector3(0, 1.2, 0)));
+        } else if (gameState === 'finished') {
+          // Órbita celebratoria alrededor de tu trineo al finalizar las 3 vueltas
+          const pPos = playerActor.container.position;
+          const ang = now * 0.001;
+          camera.position.set(pPos.x + Math.cos(ang) * 9.5, pPos.y + 4.0, pPos.z + Math.sin(ang) * 9.5);
+          camera.lookAt(pPos.clone().add(new THREE.Vector3(0, 1.0, 0)));
+        } else {
+          const steerInput = joy.x + (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
+          const throttleInput = joy.y + (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0);
+
+          racerActors.forEach((actor, idx) => {
+            const isPlayer = actor === playerActor;
+            const prevU = actor.u;
+
+            actor.invulnTimer = Math.max(0, actor.invulnTimer - dt);
+            actor.boostTimer = Math.max(0, actor.boostTimer - dt);
+            actor.starTimer = Math.max(0, actor.starTimer - dt);
+            actor.spinTimer = Math.max(0, actor.spinTimer - dt);
+            actor.freezeTimer = Math.max(0, actor.freezeTimer - dt);
+            actor.bumpShake = Math.max(0, actor.bumpShake - dt * 2.0);
+
+            // Efecto visual de Estrella Arcoíris y Rayo Congelante
+            if (actor.starRing) {
+              actor.starRing.visible = actor.starTimer > 0;
+              if (actor.starTimer > 0) {
+                actor.starRing.rotation.z += dt * 8.0;
+                actor.starRing.material.color.setHSL((now * 0.002) % 1, 1.0, 0.55);
+              }
+            }
+            const targetScale = actor.freezeTimer > 0 ? 0.72 : 1.15;
+            actor.model.scale.setScalar(THREE.MathUtils.lerp(actor.model.scale.x, targetScale, dt * 6.0));
+
+            if (gameState === 'racing') {
+              const boostBonus = actor.boostTimer > 0 ? 18.0 : (actor.starTimer > 0 ? 14.0 : 0.0);
+              const freezeFactor = actor.freezeTimer > 0 ? 0.62 : 1.0;
+              const spinFactor = actor.spinTimer > 0 ? 0.45 : 1.0;
+              const offRoadFactor = (Math.abs(actor.lane) > 4.6 && actor.starTimer <= 0) ? 0.78 : 1.0;
+
+              if (isPlayer && !autopilot) {
+                const targetMps = THREE.MathUtils.clamp(28.0 + throttleInput * 14.0 + boostBonus, 12.0, 62.0) * offRoadFactor * freezeFactor * spinFactor;
+                actor.speedMps += (targetMps - actor.speedMps) * dt * 3.8;
+                actor.lane = THREE.MathUtils.clamp(actor.lane + steerInput * dt * 9.8, -5.0, 5.0);
+              } else {
+                const wave = Math.sin(now * 0.0013 + idx * 1.4);
+                const targetMps = (actor.cfg.baseMps + wave * 3.0 + boostBonus) * freezeFactor * spinFactor;
+                actor.speedMps += (targetMps - actor.speedMps) * dt * 2.8;
+                let desiredLane = actor.cfg.lane + Math.sin(now * 0.0009 + idx) * 1.1;
+                for (const hz of selectedTrack.hazards) {
+                  if (hz.type === 'obstacle') {
+                    const duObs = (hz.u - actor.u + 1) % 1;
+                    if (duObs < 0.06 && Math.abs(actor.lane - hz.lane) < 2.2) {
+                      desiredLane = hz.lane > 0 ? -2.4 : 2.4;
+                    }
+                  }
+                }
+                actor.lane += (THREE.MathUtils.clamp(desiredLane, -4.1, 4.1) - actor.lane) * dt * 3.5;
+              }
+
+              // Avance calibrado (~38–48s por vuelta dependiendo de velocidad/turbos)
+              const du = (actor.speedMps * dt) / (selectedTrack.lengthMeters * 2.2);
+              actor.u = (actor.u + du) % 1;
+
+              if (actor.jumpY > 0 || actor.velY !== 0) {
+                actor.jumpY += actor.velY * dt;
+                actor.velY -= 26.0 * dt;
+                if (actor.jumpY <= 0) { actor.jumpY = 0; actor.velY = 0; }
+              }
+
+              handleHazards(actor, isPlayer);
+
+              // Cruce de línea de meta
+              if (prevU > 0.85 && actor.u < 0.15) {
+                const lapMs = now - actor.lapStartPerf;
+                actor.lapStartPerf = now;
+
+                if (lapMs >= 5000) {
+                  actor.laps++;
+                  if (actor.bestLapMs === null || lapMs < actor.bestLapMs) {
+                    actor.bestLapMs = Math.round(lapMs);
+                  }
+                  if (actor.laps >= TOTAL_LAPS && actor.finishTimeMs === null) {
+                    actor.finishTimeMs = Math.round(now - raceStartPerf);
+                  }
+
+                  if (isPlayer) {
+                    lapStartPerf = now;
+                    recordLapLocal(lapMs);
+                    if (actor.laps >= TOTAL_LAPS) {
+                      finishRaceAndShowStandings(now);
+                    } else if (actor.laps === TOTAL_LAPS - 1) {
+                      showToast('🔥 ¡ÚLTIMA VUELTA (3/3)!', '#facc15');
+                    } else {
+                      showToast(`🏁 Vuelta ${actor.laps}/${TOTAL_LAPS}: ${fmtMs(lapMs)}`, '#22c55e');
+                    }
+                  }
+                }
+              }
+            }
+
+            const fr = trackFrame(actor.u);
+            const snowBounce = (gameState === 'racing' && actor.jumpY === 0)
+              ? Math.abs(Math.sin(now * 0.015 + idx)) * 0.06
+              : 0;
+            const bumpJolt = actor.bumpShake > 0 ? Math.sin(now * 0.08) * actor.bumpShake * 0.45 : 0;
+
+            const worldPos = fr.pos.clone().addScaledVector(fr.right, actor.lane);
+            worldPos.y += 0.08 + actor.jumpY + snowBounce + bumpJolt;
+            actor.container.position.copy(worldPos);
+            actor.container.lookAt(worldPos.clone().add(fr.fwd));
+
+            const bank = THREE.MathUtils.clamp(
+              -fr.curv * 11.0 + (isPlayer && !autopilot ? -steerInput * 0.24 : 0),
+              -0.42, 0.42
+            );
+            actor.model.rotation.z = bank;
+            actor.model.rotation.x = THREE.MathUtils.clamp(-actor.velY * 0.032, -0.35, 0.35);
+            actor.model.rotation.y = actor.spinTimer > 0 ? Math.PI + actor.spinTimer * 12.0 : Math.PI;
+          });
+
+          if (gameState === 'racing') {
+            handleItemBoxesAndPowers(now, dt, playerActor);
+          }
+
+          // FOV dinámico cuando usas Turbo o Estrella!
+          const desiredFov = (playerActor.boostTimer > 0 || playerActor.starTimer > 0) ? 70 : 58;
+          if (Math.abs(camera.fov - desiredFov) > 0.1) {
+            camera.fov = THREE.MathUtils.lerp(camera.fov, desiredFov, dt * 6.0);
+            camera.updateProjectionMatrix();
+          }
+
+          // Cámara persecución
+          const pFrame = trackFrame(playerActor.u);
+          const pPos = playerActor.container.position;
+          const shakeVec = cameraShake > 0
+            ? new THREE.Vector3((Math.random() - 0.5) * cameraShake, (Math.random() - 0.5) * cameraShake, 0)
+            : new THREE.Vector3();
+
+          if (cameraMode === 'chase') {
+            const desired = pPos.clone()
+              .addScaledVector(pFrame.fwd, -11.0)
+              .add(new THREE.Vector3(0, 4.6 + playerActor.jumpY * 0.35, 0))
+              .add(shakeVec);
+            camera.position.lerp(desired, 0.12);
+            camera.lookAt(pPos.clone().addScaledVector(pFrame.fwd, 7.5).add(new THREE.Vector3(0, 1.3, 0)));
+          } else if (cameraMode === 'orbit') {
+            const ang = now * 0.0007;
+            camera.position.set(pPos.x + Math.cos(ang) * 10.5, pPos.y + 4.2, pPos.z + Math.sin(ang) * 10.5);
+            camera.lookAt(pPos.clone().add(new THREE.Vector3(0, 1.0, 0)));
+          } else {
+            camera.position.lerp(new THREE.Vector3(pPos.x, pPos.y + 42, pPos.z + 18), 0.08);
+            camera.lookAt(pPos);
+          }
+
+          if (minimapProjector) {
+            const dotsGroup = document.getElementById('minimap-dots');
+            if (dotsGroup) {
+              dotsGroup.innerHTML = racerActors.map(a => {
+                const [mx, my] = minimapProjector(a.container.position);
+                const r = a === playerActor ? 4.2 : 2.6;
+                const stroke = a === playerActor ? '#ffffff' : 'none';
+                return `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${r}" fill="${a.cfg.color}" stroke="${stroke}" stroke-width="1.2"/>`;
+              }).join('');
+            }
+          }
+
+          // HUD
+          const lapElapsed = gameState === 'racing' ? (now - lapStartPerf) : 0;
+          const totalElapsed = gameState === 'racing' ? (now - raceStartPerf) : 0;
+          const displayLap = Math.min(TOTAL_LAPS, playerActor.laps + 1);
+          document.getElementById('hud-time').textContent = fmtMs(lapElapsed);
+          document.getElementById('hud-ms').textContent = `${Math.round(lapElapsed)} ms • ${selectedTrack.name}`;
+          document.getElementById('hud-lap').textContent = `${displayLap} / ${TOTAL_LAPS}`;
+          document.getElementById('hud-total-time').textContent = `Total: ${fmtMs(totalElapsed)}`;
+          document.getElementById('hud-speed').textContent = `${Math.round(playerActor.speedMps * 3.6)} km/h`;
+
+          const sortedRace = [...racerActors].sort((a, b) => (b.laps + b.u) - (a.laps + a.u));
+          const rank = sortedRace.indexOf(playerActor) + 1;
+          document.getElementById('hud-pos').textContent =
+            `Pos #${rank}/6 • ${playerActor.cfg.name} • ${autopilot ? 'Auto' : 'Manual'}`;
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = wrap.clientWidth / wrap.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    });
+
+    rebuildTrack(selectedTrack);
+    renderLeaderboard();
+    buildStartMenu();
+    await loadAllBlenderModels();
+    resetRacersToGrid();
+    syncWithBackend();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

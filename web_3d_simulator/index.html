@@ -82,7 +82,45 @@
     .racer-cards {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 7px;
+    }
+    #pilot-preview-stage {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1e3a8a 0%, #0f172a 68%, #020617 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.2);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    #pilot-preview-stage:active { cursor: grabbing; }
+    #pilot-preview-badge {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      font-size: 12px;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+    }
+    .preview-drag-hint {
+      position: absolute;
+      top: 7px;
+      right: 9px;
+      font-size: 10px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.65);
+      padding: 2px 7px;
+      border-radius: 999px;
+      pointer-events: none;
     }
     .racer-card {
       background: rgba(30, 41, 59, 0.75);
@@ -527,6 +565,13 @@
       <div class="menu-grid">
         <div class="menu-box">
           <div class="menu-box-title">1. Elige tu Piloto (6 Competidores)</div>
+          <div id="pilot-preview-stage" title="Arrastra para girar al personaje en 3D">
+            <div class="preview-drag-hint">↔ Arrastra para girar 360°</div>
+            <div id="pilot-preview-badge">
+              <span id="preview-pilot-name">Mateo Blitz</span>
+              <span id="preview-pilot-gear" style="color:#fbbf24;font-size:11px;">Gorra roja y bigote</span>
+            </div>
+          </div>
           <div class="racer-cards" id="menu-racer-cards"></div>
         </div>
 
@@ -1634,6 +1679,86 @@
       `;
     }
 
+    // --- Escena 3D dedicada para el visor del personaje seleccionado en el Menú de Inicio ---
+    const previewStage = document.getElementById('pilot-preview-stage');
+    const previewScene = new THREE.Scene();
+    const previewCam = new THREE.PerspectiveCamera(36, 2.0, 0.1, 60);
+    previewCam.position.set(0, 2.05, 4.35);
+    previewCam.lookAt(0, 0.72, 0);
+
+    const previewRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    previewStage.insertBefore(previewRenderer.domElement, previewStage.firstChild);
+
+    previewScene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.45));
+    const pKey = new THREE.DirectionalLight(0xffffff, 2.4);
+    pKey.position.set(4, 6, 5);
+    previewScene.add(pKey);
+    const pRim = new THREE.DirectionalLight(0x38bdf8, 1.3);
+    pRim.position.set(-4, 3, -4);
+    previewScene.add(pRim);
+
+    // Pedestal nevado brillante donde gira el personaje elegido
+    const pedestal = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.75, 1.95, 0.28, 32),
+      new THREE.MeshStandardMaterial({ color: 0xe2f1ff, roughness: 0.35, metalness: 0.15 })
+    );
+    pedestal.position.y = -0.14;
+    previewScene.add(pedestal);
+    const pedestalRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.82, 0.06, 10, 40),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    pedestalRing.rotation.x = Math.PI / 2;
+    pedestalRing.position.y = 0.01;
+    previewScene.add(pedestalRing);
+
+    const previewPivot = new THREE.Group();
+    previewScene.add(previewPivot);
+    const previewModels = new Map();
+    let previewYaw = -0.55;
+    let previewPopScale = 1.0;
+    let previewDragging = false;
+    let previewLastX = 0;
+
+    previewStage.addEventListener('pointerdown', (e) => {
+      previewDragging = true;
+      previewLastX = e.clientX;
+      previewStage.setPointerCapture(e.pointerId);
+    });
+    previewStage.addEventListener('pointermove', (e) => {
+      if (!previewDragging) return;
+      previewYaw += (e.clientX - previewLastX) * 0.014;
+      previewLastX = e.clientX;
+    });
+    const endPreviewDrag = () => { previewDragging = false; };
+    previewStage.addEventListener('pointerup', endPreviewDrag);
+    previewStage.addEventListener('pointercancel', endPreviewDrag);
+
+    function resizePreviewRenderer() {
+      const w = Math.max(120, previewStage.clientWidth);
+      const h = Math.max(120, previewStage.clientHeight);
+      previewCam.aspect = w / h;
+      previewCam.updateProjectionMatrix();
+      previewRenderer.setSize(w, h);
+    }
+
+    function updateSelectedCharacterPreview() {
+      const cfg = RACERS.find(r => r.id === selectedRacerId) || RACERS[0];
+      document.getElementById('preview-pilot-name').textContent = cfg.name;
+      document.getElementById('preview-pilot-gear').textContent = cfg.headgear;
+      pedestalRing.material.color.set(cfg.color);
+
+      while (previewPivot.children.length > 0) {
+        previewPivot.remove(previewPivot.children[0]);
+      }
+      const clone = previewModels.get(cfg.id);
+      if (clone) {
+        previewPivot.add(clone);
+        previewPopScale = 0.72; // Pequeño efecto pop-in al cambiar personaje
+      }
+    }
+
     // --- Cargar los 6 modelos GLB reales de Blender ---
     const loader = new GLTFLoader();
     const racerActors = [];
@@ -1642,6 +1767,12 @@
     async function loadAllBlenderModels() {
       for (const cfg of RACERS) {
         const gltf = await loader.loadAsync(cfg.glb);
+        // Guardar copia para la vista previa 3D del menú de inicio
+        const previewClone = gltf.scene.clone(true);
+        previewClone.rotation.y = Math.PI;
+        previewClone.scale.setScalar(1.08);
+        previewModels.set(cfg.id, previewClone);
+
         const container = new THREE.Group();
         const model = gltf.scene;
         model.rotation.y = Math.PI;
@@ -1775,12 +1906,14 @@
       const chosenRacer = RACERS.find(r => r.id === selectedRacerId);
       document.getElementById('menu-selection-summary').textContent =
         `Listo: ${chosenRacer.name} en ${selectedTrack.name} • Meta: ${TOTAL_LAPS} vueltas`;
+      updateSelectedCharacterPreview();
     }
 
     function openStartMenu() {
       gameState = 'menu';
       document.getElementById('finish-modal').style.display = 'none';
       document.getElementById('start-menu').style.display = 'flex';
+      resizePreviewRenderer();
       buildStartMenu();
     }
 
@@ -2524,6 +2657,15 @@
         }
       }
 
+      if (gameState === 'menu') {
+        if (!previewDragging) previewYaw += dt * 0.85;
+        previewPopScale = THREE.MathUtils.lerp(previewPopScale, 1.0, dt * 10.0);
+        previewPivot.rotation.y = previewYaw;
+        previewPivot.scale.setScalar(previewPopScale);
+        previewPivot.position.y = Math.sin(now * 0.003) * 0.05;
+        previewRenderer.render(previewScene, previewCam);
+      }
+
       renderer.render(scene, camera);
     }
 
@@ -2531,12 +2673,15 @@
       camera.aspect = wrap.clientWidth / wrap.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      resizePreviewRenderer();
     });
 
     rebuildTrack(selectedTrack);
     renderLeaderboard();
     buildStartMenu();
+    resizePreviewRenderer();
     await loadAllBlenderModels();
+    updateSelectedCharacterPreview();
     resetRacersToGrid();
     syncWithBackend();
     requestAnimationFrame(animate);

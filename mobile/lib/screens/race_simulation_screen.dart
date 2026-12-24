@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:model_viewer_plus/model_viewer_plus.dart';
 import 'package:uuid/uuid.dart';
 
 import '../data/local_db.dart';
@@ -525,6 +526,61 @@ class _RaceSimulationScreenState extends State<RaceSimulationScreen>
           style: TextStyle(color: Colors.white70, fontSize: 13),
         ),
         const SizedBox(height: 14),
+
+        // Vista previa 3D en vivo del personaje seleccionado (modelo .glb de Blender)
+        Container(
+          height: 210,
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: const RadialGradient(
+              colors: [Color(0xFF1E3A8A), Color(0xFF0F172A)],
+            ),
+            border: Border.all(color: _selectedRacer.accentColor, width: 2),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Stack(
+              children: [
+                ModelViewer(
+                  key: ValueKey(_selectedRacer.id),
+                  backgroundColor: Colors.transparent,
+                  src: _selectedRacer.glbAssetPath,
+                  alt: 'Modelo 3D de ${_selectedRacer.name}',
+                  ar: false,
+                  autoRotate: true,
+                  cameraControls: true,
+                ),
+                Positioned(
+                  left: 12,
+                  bottom: 10,
+                  right: 12,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _selectedRacer.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 15,
+                          shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+                        ),
+                      ),
+                      Text(
+                        _selectedRacer.headgearLabel,
+                        style: const TextStyle(
+                          color: Colors.amberAccent,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
 
         // 1. Selector de Piloto (6 tarjetas)
         Row(

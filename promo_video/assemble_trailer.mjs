@@ -175,7 +175,7 @@ async function main() {
       id: 'intro_title',
       position: 'center',
       accent: '#fbbf24',
-      kicker: 'GRAND PRIX NAVIDEÑO 3D',
+      kicker: 'UN JUEGO DE RAFAELLA PALACIOS • GRAND PRIX NAVIDEÑO 3D',
       headline: 'CARRERAS DE TRINEOS',
       sub: '¡La carrera más emocionante de esta Navidad está por comenzar!',
     },
@@ -232,10 +232,10 @@ async function main() {
     {
       id: 'outro_card',
       position: 'center',
-      accent: '#38bdf8',
-      kicker: 'JUEGA AHORA • RUST + FLUTTER + BLENDER 3D',
+      accent: '#fbbf24',
+      kicker: 'GRAND PRIX NAVIDEÑO 3D • 6 PILOTOS • 5 CIRCUITOS • 5 PODERES',
       headline: '🛷 CARRERAS DE TRINEOS',
-      sub: 'Grand Prix Navideño 3D • 6 Pilotos • 5 Circuitos • 5 Poderes',
+      sub: 'Creado por Rafaella Palacios',
     },
   ];
   await renderTitleOverlays(overlaySpecs);
